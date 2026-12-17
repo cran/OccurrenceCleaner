@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Cleaning GBIF data</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Cleaning GBIF data</h1>
+
+
+
+<p>This article runs the whole cleaning workflow on a GBIF download or a
+similar table: flag every record with all the tests its columns allow,
+look at what each test caught, and then compare several cleaning rules
+over the same flags before choosing one. The data are simulated so that
+every error is known, which makes it possible to check that each test
+catches what it should and nothing else. Installation is covered in <a href="OccurrenceCleaner.html">Get started</a>.</p>
+<div id="example-data" class="section level2">
+<h2>Example data</h2>
+<p>The table has 2,276 records in GBIF’s lower-case Darwin Core column
+names (<code>decimallongitude</code>, <code>countrycode</code>,
+<code>basisofrecord</code>, …), which <code>occ_columns()</code> matches
+without renaming. Of these, 2,000 are background records drawn at random
+inside a box over each of five European countries, with that country’s
+code. The boxes follow the borders only roughly: two of the Austrian
+points fall across the border in Bavaria, and the country test will say
+so.</p>
+<p>The other 276 records carry planted errors, labelled in a column
+<code>truth</code> so the flags can be checked against it afterwards:
+herbarium sheets georeferenced to the capital where they are kept,
+coordinates typed as zeros, the GBIF headquarters in Copenhagen as a
+default location, swapped and negated coordinates, coordinates entered
+at whole degrees, botanic-garden specimens and cultivated plants, and 40
+exact copies of background records.</p>
+<details>
+<summary>
+Simulation code
+</summary>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(OccurrenceCleaner)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>boxes <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">code =</span> <span class="fu">c</span>(<span class="st">&quot;AT&quot;</span>, <span class="st">&quot;DE&quot;</span>, <span class="st">&quot;FR&quot;</span>, <span class="st">&quot;ES&quot;</span>, <span class="st">&quot;PL&quot;</span>),</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>                    <span class="at">lon0 =</span> <span class="fu">c</span>(<span class="fl">13.0</span>, <span class="fl">9.0</span>, <span class="fl">1.0</span>, <span class="sc">-</span><span class="fl">6.0</span>, <span class="fl">17.0</span>), <span class="at">lon1 =</span> <span class="fu">c</span>(<span class="fl">15.5</span>, <span class="fl">12.0</span>, <span class="fl">4.0</span>, <span class="sc">-</span><span class="fl">4.5</span>, <span class="fl">21.0</span>),</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>                    <span class="at">lat0 =</span> <span class="fu">c</span>(<span class="fl">47.0</span>, <span class="fl">49.5</span>, <span class="fl">45.5</span>, <span class="fl">38.0</span>, <span class="fl">50.5</span>), <span class="at">lat1 =</span> <span class="fu">c</span>(<span class="fl">48.0</span>, <span class="fl">51.5</span>, <span class="fl">47.5</span>, <span class="fl">40.0</span>, <span class="fl">52.0</span>))</span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">2000</span></span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a>b <span class="ot">&lt;-</span> boxes[<span class="fu">sample</span>(<span class="fu">nrow</span>(boxes), n, <span class="cn">TRUE</span>), ]</span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a>spp <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;Quercus robur&quot;</span>, <span class="st">&quot;Fagus sylvatica&quot;</span>, <span class="st">&quot;Bufo bufo&quot;</span>, <span class="st">&quot;Lucanus cervus&quot;</span>, <span class="st">&quot;Amanita muscaria&quot;</span>)</span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a>occ <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a>  <span class="at">gbifid =</span> <span class="fu">as.character</span>(<span class="fu">seq_len</span>(n)),</span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a>  <span class="at">species =</span> <span class="fu">sample</span>(spp, n, <span class="cn">TRUE</span>),</span>
+<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a>  <span class="at">decimallongitude =</span> <span class="fu">round</span>(<span class="fu">runif</span>(n, b<span class="sc">$</span>lon0, b<span class="sc">$</span>lon1), <span class="dv">5</span>),</span>
+<span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a>  <span class="at">decimallatitude =</span> <span class="fu">round</span>(<span class="fu">runif</span>(n, b<span class="sc">$</span>lat0, b<span class="sc">$</span>lat1), <span class="dv">5</span>),</span>
+<span id="cb1-16"><a href="#cb1-16" tabindex="-1"></a>  <span class="at">countrycode =</span> b<span class="sc">$</span>code,</span>
+<span id="cb1-17"><a href="#cb1-17" tabindex="-1"></a>  <span class="at">year =</span> <span class="fu">sample</span>(<span class="fu">c</span>(<span class="dv">1850</span><span class="sc">:</span><span class="dv">2024</span>), n, <span class="cn">TRUE</span>, <span class="at">prob =</span> <span class="fu">seq</span>(<span class="fl">0.2</span>, <span class="dv">3</span>, <span class="at">length.out =</span> <span class="dv">175</span>)),</span>
+<span id="cb1-18"><a href="#cb1-18" tabindex="-1"></a>  <span class="at">coordinateuncertaintyinmeters =</span> <span class="fu">sample</span>(<span class="fu">c</span>(<span class="cn">NA</span>, <span class="dv">10</span>, <span class="dv">30</span>, <span class="dv">100</span>, <span class="dv">1000</span>, <span class="dv">5000</span>), n, <span class="cn">TRUE</span>),</span>
+<span id="cb1-19"><a href="#cb1-19" tabindex="-1"></a>  <span class="at">basisofrecord =</span> <span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;HUMAN_OBSERVATION&quot;</span>, <span class="st">&quot;PRESERVED_SPECIMEN&quot;</span>), n, <span class="cn">TRUE</span>, <span class="fu">c</span>(<span class="fl">0.8</span>, <span class="fl">0.2</span>)),</span>
+<span id="cb1-20"><a href="#cb1-20" tabindex="-1"></a>  <span class="at">establishmentmeans =</span> <span class="cn">NA_character_</span>,</span>
+<span id="cb1-21"><a href="#cb1-21" tabindex="-1"></a>  <span class="at">issue =</span> <span class="st">&quot;&quot;</span>)</span>
+<span id="cb1-22"><a href="#cb1-22" tabindex="-1"></a>occ<span class="sc">$</span>kingdom <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(<span class="fu">grepl</span>(<span class="st">&quot;Quercus|Fagus&quot;</span>, occ<span class="sc">$</span>species), <span class="st">&quot;Plantae&quot;</span>,</span>
+<span id="cb1-23"><a href="#cb1-23" tabindex="-1"></a>                      <span class="fu">ifelse</span>(occ<span class="sc">$</span>species <span class="sc">==</span> <span class="st">&quot;Amanita muscaria&quot;</span>, <span class="st">&quot;Fungi&quot;</span>, <span class="st">&quot;Animalia&quot;</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>err <span class="ot">&lt;-</span> <span class="cf">function</span>(k, truth, lon, lat, code, ...) {</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>  d <span class="ot">&lt;-</span> occ[<span class="fu">sample</span>(n, k), ]</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>  d<span class="sc">$</span>gbifid <span class="ot">&lt;-</span> <span class="fu">paste0</span>(truth, <span class="st">&quot;-&quot;</span>, <span class="fu">seq_len</span>(k))</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>  d<span class="sc">$</span>decimallongitude <span class="ot">&lt;-</span> lon; d<span class="sc">$</span>decimallatitude <span class="ot">&lt;-</span> lat; d<span class="sc">$</span>countrycode <span class="ot">&lt;-</span> code</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>  extra <span class="ot">&lt;-</span> <span class="fu">list</span>(...)</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>  <span class="cf">for</span> (nm <span class="cf">in</span> <span class="fu">names</span>(extra)) d[[nm]] <span class="ot">&lt;-</span> extra[[nm]]</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>  d<span class="sc">$</span>truth <span class="ot">&lt;-</span> truth</span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>  d</span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>}</span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a>occ<span class="sc">$</span>truth <span class="ot">&lt;-</span> <span class="st">&quot;background&quot;</span></span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a>capitals <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">lon =</span> <span class="fu">c</span>(<span class="fl">16.37</span>, <span class="fl">2.35</span>, <span class="sc">-</span><span class="fl">3.70</span>, <span class="fl">13.40</span>, <span class="fl">21.01</span>), <span class="at">lat =</span> <span class="fu">c</span>(<span class="fl">48.21</span>, <span class="fl">48.86</span>, <span class="fl">40.42</span>, <span class="fl">52.52</span>, <span class="fl">52.23</span>),</span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a>                       <span class="at">code =</span> <span class="fu">c</span>(<span class="st">&quot;AT&quot;</span>, <span class="st">&quot;FR&quot;</span>, <span class="st">&quot;ES&quot;</span>, <span class="st">&quot;DE&quot;</span>, <span class="st">&quot;PL&quot;</span>))</span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a>k <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="dv">5</span>, <span class="dv">60</span>, <span class="cn">TRUE</span>)</span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a>bad <span class="ot">&lt;-</span> <span class="fu">rbind</span>(</span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a>  <span class="fu">err</span>(<span class="dv">60</span>, <span class="st">&quot;capital&quot;</span>, capitals<span class="sc">$</span>lon[k] <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">60</span>, <span class="dv">0</span>, <span class="fl">0.01</span>), capitals<span class="sc">$</span>lat[k] <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">60</span>, <span class="dv">0</span>, <span class="fl">0.01</span>),</span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a>      capitals<span class="sc">$</span>code[k], <span class="at">basisofrecord =</span> <span class="st">&quot;PRESERVED_SPECIMEN&quot;</span>, <span class="at">year =</span> <span class="fu">sample</span>(<span class="dv">1850</span><span class="sc">:</span><span class="dv">1950</span>, <span class="dv">60</span>, <span class="cn">TRUE</span>)),</span>
+<span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a>  <span class="fu">err</span>(<span class="dv">20</span>, <span class="st">&quot;zero&quot;</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="cn">NA</span>),</span>
+<span id="cb2-18"><a href="#cb2-18" tabindex="-1"></a>  <span class="fu">err</span>(<span class="dv">15</span>, <span class="st">&quot;gbif_hq&quot;</span>, <span class="fl">12.58</span>, <span class="fl">55.67</span>, <span class="st">&quot;DK&quot;</span>),</span>
+<span id="cb2-19"><a href="#cb2-19" tabindex="-1"></a>  <span class="fu">err</span>(<span class="dv">25</span>, <span class="st">&quot;swapped&quot;</span>, occ<span class="sc">$</span>decimallatitude[<span class="dv">1</span><span class="sc">:</span><span class="dv">25</span>], occ<span class="sc">$</span>decimallongitude[<span class="dv">1</span><span class="sc">:</span><span class="dv">25</span>], occ<span class="sc">$</span>countrycode[<span class="dv">1</span><span class="sc">:</span><span class="dv">25</span>],</span>
+<span id="cb2-20"><a href="#cb2-20" tabindex="-1"></a>      <span class="at">issue =</span> <span class="st">&quot;PRESUMED_SWAPPED_COORDINATE&quot;</span>),</span>
+<span id="cb2-21"><a href="#cb2-21" tabindex="-1"></a>  <span class="fu">err</span>(<span class="dv">25</span>, <span class="st">&quot;negated&quot;</span>, <span class="sc">-</span>occ<span class="sc">$</span>decimallongitude[occ<span class="sc">$</span>countrycode <span class="sc">==</span> <span class="st">&quot;FR&quot;</span>][<span class="dv">1</span><span class="sc">:</span><span class="dv">25</span>],</span>
+<span id="cb2-22"><a href="#cb2-22" tabindex="-1"></a>      occ<span class="sc">$</span>decimallatitude[occ<span class="sc">$</span>countrycode <span class="sc">==</span> <span class="st">&quot;FR&quot;</span>][<span class="dv">1</span><span class="sc">:</span><span class="dv">25</span>], <span class="st">&quot;FR&quot;</span>),</span>
+<span id="cb2-23"><a href="#cb2-23" tabindex="-1"></a>  <span class="fu">err</span>(<span class="dv">30</span>, <span class="st">&quot;rounded&quot;</span>, <span class="fu">round</span>(occ<span class="sc">$</span>decimallongitude[<span class="dv">1</span><span class="sc">:</span><span class="dv">30</span>]), <span class="fu">round</span>(occ<span class="sc">$</span>decimallatitude[<span class="dv">1</span><span class="sc">:</span><span class="dv">30</span>]),</span>
+<span id="cb2-24"><a href="#cb2-24" tabindex="-1"></a>      occ<span class="sc">$</span>countrycode[<span class="dv">1</span><span class="sc">:</span><span class="dv">30</span>], <span class="at">coordinateuncertaintyinmeters =</span> <span class="cn">NA</span>),</span>
+<span id="cb2-25"><a href="#cb2-25" tabindex="-1"></a>  <span class="fu">err</span>(<span class="dv">20</span>, <span class="st">&quot;living&quot;</span>, occ<span class="sc">$</span>decimallongitude[<span class="dv">31</span><span class="sc">:</span><span class="dv">50</span>], occ<span class="sc">$</span>decimallatitude[<span class="dv">31</span><span class="sc">:</span><span class="dv">50</span>], occ<span class="sc">$</span>countrycode[<span class="dv">31</span><span class="sc">:</span><span class="dv">50</span>],</span>
+<span id="cb2-26"><a href="#cb2-26" tabindex="-1"></a>      <span class="at">basisofrecord =</span> <span class="st">&quot;LIVING_SPECIMEN&quot;</span>),</span>
+<span id="cb2-27"><a href="#cb2-27" tabindex="-1"></a>  <span class="fu">err</span>(<span class="dv">21</span>, <span class="st">&quot;cultivated&quot;</span>, occ<span class="sc">$</span>decimallongitude[<span class="dv">51</span><span class="sc">:</span><span class="dv">71</span>], occ<span class="sc">$</span>decimallatitude[<span class="dv">51</span><span class="sc">:</span><span class="dv">71</span>],</span>
+<span id="cb2-28"><a href="#cb2-28" tabindex="-1"></a>      occ<span class="sc">$</span>countrycode[<span class="dv">51</span><span class="sc">:</span><span class="dv">71</span>], <span class="at">establishmentmeans =</span> <span class="st">&quot;CULTIVATED&quot;</span>),</span>
+<span id="cb2-29"><a href="#cb2-29" tabindex="-1"></a>  <span class="fu">err</span>(<span class="dv">20</span>, <span class="st">&quot;fuzzy_taxon&quot;</span>, occ<span class="sc">$</span>decimallongitude[<span class="dv">72</span><span class="sc">:</span><span class="dv">91</span>], occ<span class="sc">$</span>decimallatitude[<span class="dv">72</span><span class="sc">:</span><span class="dv">91</span>],</span>
+<span id="cb2-30"><a href="#cb2-30" tabindex="-1"></a>      occ<span class="sc">$</span>countrycode[<span class="dv">72</span><span class="sc">:</span><span class="dv">91</span>], <span class="at">issue =</span> <span class="st">&quot;TAXON_MATCH_FUZZY;COORDINATE_ROUNDED&quot;</span>))</span>
+<span id="cb2-31"><a href="#cb2-31" tabindex="-1"></a>dups <span class="ot">&lt;-</span> occ[<span class="fu">sample</span>(n, <span class="dv">40</span>), ]; dups<span class="sc">$</span>gbifid <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">&quot;dup-&quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">40</span>); dups<span class="sc">$</span>truth <span class="ot">&lt;-</span> <span class="st">&quot;duplicate&quot;</span></span>
+<span id="cb2-32"><a href="#cb2-32" tabindex="-1"></a>occ <span class="ot">&lt;-</span> <span class="fu">rbind</span>(occ, bad, dups)</span></code></pre></div>
+</details>
+<p>One record of each kind, and the size of each group:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>cols <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;gbifid&quot;</span>, <span class="st">&quot;species&quot;</span>, <span class="st">&quot;decimallongitude&quot;</span>, <span class="st">&quot;decimallatitude&quot;</span>, <span class="st">&quot;countrycode&quot;</span>, <span class="st">&quot;issue&quot;</span>, <span class="st">&quot;truth&quot;</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>occ[<span class="fu">match</span>(<span class="fu">c</span>(<span class="st">&quot;background&quot;</span>, <span class="st">&quot;capital&quot;</span>, <span class="st">&quot;swapped&quot;</span>), occ<span class="sc">$</span>truth), cols]</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="co">#&gt;          gbifid          species decimallongitude decimallatitude countrycode</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co">#&gt; 1             1 Amanita muscaria         14.94154        47.07497          AT</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co">#&gt; 10661 capital-1   Lucanus cervus         13.40015        52.50722          DE</span></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="co">#&gt; 5161  swapped-1    Quercus robur         47.07497        14.94154          AT</span></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co">#&gt;                             issue      truth</span></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="co">#&gt; 1                                 background</span></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="co">#&gt; 10661                                capital</span></span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co">#&gt; 5161  PRESUMED_SWAPPED_COORDINATE    swapped</span></span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="fu">table</span>(occ<span class="sc">$</span>truth)</span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a><span class="co">#&gt;  background     capital  cultivated   duplicate fuzzy_taxon     gbif_hq </span></span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a><span class="co">#&gt;        2000          60          21          40          20          15 </span></span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a><span class="co">#&gt;      living     negated     rounded     swapped        zero </span></span>
+<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a><span class="co">#&gt;          20          25          30          25          20</span></span></code></pre></div>
+<p>The <code>issue</code> column lists GBIF’s issue names separated by
+<code>;</code>, which is how both the simple-format download and the
+snapshot read through <a href="https://gillescolling.com/vectra/">vectra</a> deliver them; a list
+column of character vectors works too.</p>
+</div>
+<div id="flagging-with-every-test-the-columns-allow" class="section level2">
+<h2>Flagging with every test the columns allow</h2>
+<p>Without <code>tests</code>, <code>flag_occurrences()</code> runs
+every test whose columns are in the table. Running a test only adds its
+flags; which records to exclude is chosen later, as a cleaning rule.
+<code>occ_columns()</code> only needs to be told the identifier, since
+the other defaults match case-insensitively:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">flag_occurrences</span>(occ, <span class="at">columns =</span> <span class="fu">occ_columns</span>(<span class="at">id =</span> <span class="st">&quot;gbifid&quot;</span>))</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">dim</span>(f)</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co">#&gt; [1] 2276   34</span></span></code></pre></div>
+<p><code>test_plan()</code> lists the tests that ran and the reason each
+other test did not. The table has coordinates, a species, a country code
+and the three GBIF fields, so the coordinate, GBIF and species outlier
+tests run. The fossil tests, the dataset tests, the habitat tests and
+the range test need columns or range polygons the table does not have;
+the articles on <a href="fossils.html">fossils</a>, on <a href="outliers.html">outliers and dataset tests</a> and on <a href="gazetteers.html">custom reference points and polygons</a> cover
+them:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">test_plan</span>(f)</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>all_tests <span class="ot">&lt;-</span> p<span class="sc">$</span>test[p<span class="sc">$</span>run]</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>all_tests</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co">#&gt;  [1] &quot;invalid&quot;                  &quot;zero&quot;                    </span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="co">#&gt;  [3] &quot;equal&quot;                    &quot;capital&quot;                 </span></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="co">#&gt;  [5] &quot;centroid&quot;                 &quot;institution&quot;             </span></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="co">#&gt;  [7] &quot;gbif_headquarters&quot;        &quot;sea&quot;                     </span></span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="co">#&gt;  [9] &quot;urban&quot;                    &quot;country_mismatch&quot;        </span></span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="co">#&gt; [11] &quot;duplicate&quot;                &quot;issue_coordinate&quot;        </span></span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="co">#&gt; [13] &quot;issue_taxon&quot;              &quot;issue_date&quot;              </span></span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="co">#&gt; [15] &quot;issue_rounded&quot;            &quot;basis_fossil&quot;            </span></span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a><span class="co">#&gt; [17] &quot;basis_living&quot;             &quot;establishment_introduced&quot;</span></span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a><span class="co">#&gt; [19] &quot;establishment_managed&quot;    &quot;outlier&quot;                 </span></span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a><span class="co">#&gt; [21] &quot;aohi&quot;</span></span>
+<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a>p[<span class="sc">!</span>p<span class="sc">$</span>run, <span class="fu">c</span>(<span class="st">&quot;test&quot;</span>, <span class="st">&quot;missing&quot;</span>)]</span>
+<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a><span class="co">#&gt;                      test        missing</span></span>
+<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a><span class="co">#&gt; 20              age_equal min_ma, max_ma</span></span>
+<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a><span class="co">#&gt; 22            age_outlier min_ma, max_ma</span></span>
+<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a><span class="co">#&gt; 23 spatiotemporal_outlier min_ma, max_ma</span></span>
+<span id="cb5-20"><a href="#cb5-20" tabindex="-1"></a><span class="co">#&gt; 24      age_range_outlier min_ma, max_ma</span></span>
+<span id="cb5-21"><a href="#cb5-21" tabindex="-1"></a><span class="co">#&gt; 25           dataset_ddmm     datasetKey</span></span>
+<span id="cb5-22"><a href="#cb5-22" tabindex="-1"></a><span class="co">#&gt; 26        dataset_rounded     datasetKey</span></span>
+<span id="cb5-23"><a href="#cb5-23" tabindex="-1"></a><span class="co">#&gt; 27                  range range polygons</span></span>
+<span id="cb5-24"><a href="#cb5-24" tabindex="-1"></a><span class="co">#&gt; 29          sea_nonmarine          genus</span></span>
+<span id="cb5-25"><a href="#cb5-25" tabindex="-1"></a><span class="co">#&gt; 30            land_marine          genus</span></span></code></pre></div>
+<p>The result is the input with an integer <code>flags</code> column and
+one logical column per test. A <code>FALSE</code> in a flag column means
+that the test did not flag the record. It does not mean that every test
+examined the record: a test that did not run has no column, and a
+grouped test leaves a species with too few records untested.
+<code>flag_reference()</code> returns the label of the reference data
+that produced the flags, with the version of every layer. It is worth
+storing next to any cleaned table that goes into an analysis.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">flag_reference</span>(f)</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="co">#&gt; [1] &quot;OccurrenceCleaner 0.3.0 (land 10; land_110 4.1.0, land_50 4.1.0, land_10 5.1.1, countries_50 5.1.1, urban_50 4.1.0, places_10 5.1.2, admin0_10 5.1.1, admin1_10 5.1.1, factbook factbook.json 144d6977b2b01ac1cbd220de754c0a005616760b, world_borders 0.3 (2008-07-30), geolocate 2026-10-11, institutions 2026-10-09, institutions_wikidata 2026-10-10, institutions_wikipedia en revision 1376233148; de revision 267938927; fr revision 240149609; nl revision 69876533; pt revision 71307420; ar revision 76691072; eo revision 9165115, institutions_geonames 2026-10-10, institutions_bgci 2026-10-10, institutions_index_herbariorum 2026-10-13, institutions_gbif_registry 2026-10-13, institutions_coordinatecleaner_list 3.0.1, institutions_openstreetmap 2026-10-13, institutions_status 2026-11-17, aohi 2022-10-10, habitat 2026-10-06)&quot;</span></span></code></pre></div>
+<p><code>summary()</code> turns the flags into shares per test. With one
+rule of every test, it gives for each test the records it flags, their
+percentage, and the records for which it is the only flag:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>s <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">summary</span>(f, <span class="at">rules =</span> <span class="fu">list</span>(<span class="at">all =</span> all_tests)))</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>shown <span class="ot">&lt;-</span> s[s<span class="sc">$</span>flagged <span class="sc">&gt;</span> <span class="dv">0</span>, <span class="fu">c</span>(<span class="st">&quot;test&quot;</span>, <span class="st">&quot;flagged&quot;</span>, <span class="st">&quot;pct&quot;</span>, <span class="st">&quot;only&quot;</span>)]</span></code></pre></div>
+<table>
+<thead>
+<tr class="header">
+<th align="left">test</th>
+<th align="right">flagged</th>
+<th align="right">pct</th>
+<th align="right">only</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">zero</td>
+<td align="right">20</td>
+<td align="right">0.88</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">equal</td>
+<td align="right">20</td>
+<td align="right">0.88</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="left">capital</td>
+<td align="right">75</td>
+<td align="right">3.30</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">centroid</td>
+<td align="right">14</td>
+<td align="right">0.62</td>
+<td align="right">2</td>
+</tr>
+<tr class="odd">
+<td align="left">institution</td>
+<td align="right">2</td>
+<td align="right">0.09</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">gbif_headquarters</td>
+<td align="right">15</td>
+<td align="right">0.66</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="left">sea</td>
+<td align="right">39</td>
+<td align="right">1.71</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">urban</td>
+<td align="right">80</td>
+<td align="right">3.51</td>
+<td align="right">19</td>
+</tr>
+<tr class="odd">
+<td align="left">country_mismatch</td>
+<td align="right">79</td>
+<td align="right">3.47</td>
+<td align="right">3</td>
+</tr>
+<tr class="even">
+<td align="left">duplicate</td>
+<td align="right">87</td>
+<td align="right">3.82</td>
+<td align="right">41</td>
+</tr>
+<tr class="odd">
+<td align="left">issue_coordinate</td>
+<td align="right">25</td>
+<td align="right">1.10</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">issue_taxon</td>
+<td align="right">20</td>
+<td align="right">0.88</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="left">issue_rounded</td>
+<td align="right">20</td>
+<td align="right">0.88</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">basis_living</td>
+<td align="right">20</td>
+<td align="right">0.88</td>
+<td align="right">13</td>
+</tr>
+<tr class="odd">
+<td align="left">establishment_managed</td>
+<td align="right">21</td>
+<td align="right">0.92</td>
+<td align="right">14</td>
+</tr>
+<tr class="even">
+<td align="left">outlier</td>
+<td align="right">45</td>
+<td align="right">1.98</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="left">aohi</td>
+<td align="right">41</td>
+<td align="right">1.80</td>
+<td align="right">6</td>
+</tr>
+<tr class="even">
+<td align="left">(any)</td>
+<td align="right">272</td>
+<td align="right">11.95</td>
+<td align="right"></td>
+</tr>
+</tbody>
+</table>
+<p>The <code>(any)</code> row is the rule as a whole: 273 of the 2,276
+records carry at least one flag. The <code>only</code> column counts the
+records flagged by that test alone. These are the records the rule would
+additionally keep if that test were dropped from it.</p>
+<p>Because the errors are labelled, a cross table of tests against the
+truth shows which test catches which kind of error, and whether any
+background record is flagged. Tests are in rows and the error groups in
+columns; the duplicates and the fuzzy taxon matches are left out, since
+one test each catches them:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>show <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;zero&quot;</span>, <span class="st">&quot;equal&quot;</span>, <span class="st">&quot;capital&quot;</span>, <span class="st">&quot;centroid&quot;</span>, <span class="st">&quot;institution&quot;</span>, <span class="st">&quot;gbif_headquarters&quot;</span>, <span class="st">&quot;sea&quot;</span>,</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>          <span class="st">&quot;country_mismatch&quot;</span>, <span class="st">&quot;duplicate&quot;</span>, <span class="st">&quot;issue_coordinate&quot;</span>, <span class="st">&quot;basis_living&quot;</span>, <span class="st">&quot;establishment_managed&quot;</span>)</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>groups <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;background&quot;</span>, <span class="st">&quot;capital&quot;</span>, <span class="st">&quot;zero&quot;</span>, <span class="st">&quot;gbif_hq&quot;</span>, <span class="st">&quot;swapped&quot;</span>, <span class="st">&quot;negated&quot;</span>, <span class="st">&quot;rounded&quot;</span>,</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>            <span class="st">&quot;living&quot;</span>, <span class="st">&quot;cultivated&quot;</span>)</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>tab <span class="ot">&lt;-</span> <span class="fu">sapply</span>(show, <span class="cf">function</span>(t) <span class="fu">tapply</span>(f[[<span class="fu">paste0</span>(<span class="st">&quot;flag_&quot;</span>, t)]], f<span class="sc">$</span>truth, sum))</span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>tab <span class="ot">&lt;-</span> <span class="fu">t</span>(tab[groups, ])</span></code></pre></div>
+<table>
+<colgroup>
+<col width="22%" />
+<col width="11%" />
+<col width="8%" />
+<col width="5%" />
+<col width="8%" />
+<col width="8%" />
+<col width="8%" />
+<col width="8%" />
+<col width="7%" />
+<col width="11%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left"></th>
+<th align="right">background</th>
+<th align="right">capital</th>
+<th align="right">zero</th>
+<th align="right">gbif_hq</th>
+<th align="right">swapped</th>
+<th align="right">negated</th>
+<th align="right">rounded</th>
+<th align="right">living</th>
+<th align="right">cultivated</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">zero</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">20</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">equal</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">20</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="left">capital</td>
+<td align="right">0</td>
+<td align="right">60</td>
+<td align="right">0</td>
+<td align="right">15</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">centroid</td>
+<td align="right">0</td>
+<td align="right">9</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">5</td>
+<td align="right">0</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="left">institution</td>
+<td align="right">0</td>
+<td align="right">2</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">gbif_headquarters</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">15</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="left">sea</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">15</td>
+<td align="right">8</td>
+<td align="right">16</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">country_mismatch</td>
+<td align="right">2</td>
+<td align="right">0</td>
+<td align="right">20</td>
+<td align="right">15</td>
+<td align="right">25</td>
+<td align="right">17</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="left">duplicate</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">15</td>
+<td align="right">10</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">3</td>
+<td align="right">7</td>
+<td align="right">7</td>
+</tr>
+<tr class="even">
+<td align="left">issue_coordinate</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">25</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="left">basis_living</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">20</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">establishment_managed</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">21</td>
+</tr>
+</tbody>
+</table>
+<p>Most error types trip more than one test. All 25 swapped records fail
+<code>country_mismatch</code> and carry GBIF’s own
+<code>PRESUMED_SWAPPED_COORDINATE</code> warning
+(<code>issue_coordinate</code>); 8 also land at sea. The 15
+GBIF-headquarters records are flagged by <code>gbif_headquarters</code>
+and <code>capital</code> (Copenhagen is within 10 km), and by
+<code>country_mismatch</code>, because the point lies just off the 1:50
+million Natural Earth coastline of Denmark that the country test uses.
+The <code>sea</code> test uses the 1:10 million land. The zero
+coordinates fail <code>zero</code>, <code>equal</code> and
+<code>country_mismatch</code>.</p>
+<p>The negated longitudes show the limit of the spatial tests. Only 17
+of 25 are caught: a French record at 1.5 E negated to 1.5 W is still in
+western France, on land and in the right country, and no record test can
+tell it from a correct one. Of the 30 records entered at whole degrees,
+five are caught by <code>centroid</code>, because they fall on the
+whole-degree country centroids of France (2 E, 46 N) and Germany (9 E,
+51 N). The others are not caught: a whole-degree point in Austria is
+still in Austria, and GBIF’s <code>COORDINATE_ROUNDED</code> warning
+does not mark them, since it records that GBIF itself rounded a
+coordinate to six decimals. Low precision of this kind is read from
+<code>coordinateuncertaintyinmeters</code> when the source states it;
+these 30 records state none.</p>
+<p>Of the 2,000 background records, 1,998 carry no flag in these
+columns. The other two are the points in Bavaria, at 13.0 E, 47.6 to
+47.7 N, and <code>country_mismatch</code> is right about them. The
+duplicates among the injected groups (7 cultivated, 7 living, 10 at the
+GBIF headquarters) arise because those records copy the coordinates of
+existing records and sometimes draw the same species.</p>
+</div>
+<div id="where-the-flagged-records-are" class="section level2">
+<h2>Where the flagged records are</h2>
+<p><code>plot()</code> with <code>type = &quot;map&quot;</code> draws the records
+over the Natural Earth land, coloured by whether a rule removes them.
+With the CoordinateCleaner-equivalent spatial tests as the rule, the
+capital clusters, the point at (0, 0), the swapped records in Arabia and
+East Africa and the negated ones in the Atlantic stand out:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>spatial <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;zero&quot;</span>, <span class="st">&quot;equal&quot;</span>, <span class="st">&quot;capital&quot;</span>, <span class="st">&quot;centroid&quot;</span>, <span class="st">&quot;institution&quot;</span>, <span class="st">&quot;gbif_headquarters&quot;</span>,</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>             <span class="st">&quot;sea&quot;</span>, <span class="st">&quot;country_mismatch&quot;</span>)</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="fu">plot</span>(f, <span class="at">type =</span> <span class="st">&quot;map&quot;</span>, <span class="at">rules =</span> <span class="fu">list</span>(<span class="at">spatial =</span> spatial))</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+</div>
+<div id="how-often-tests-coincide" class="section level2">
+<h2>How often tests coincide</h2>
+<p>A record is removed by a rule when it carries any test of that rule,
+so the overlap between tests decides how much each extra test adds. The
+flag word makes the combinations easy to count: each distinct value of
+<code>flags</code> is one combination of tests.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>flagged <span class="ot">&lt;-</span> f[f<span class="sc">$</span>flags <span class="sc">!=</span> <span class="dv">0</span><span class="dt">L</span>, ]</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>combo <span class="ot">&lt;-</span> <span class="fu">vapply</span>(flagged<span class="sc">$</span>flags, <span class="cf">function</span>(w)</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>  <span class="fu">paste</span>(all_tests[<span class="fu">vapply</span>(all_tests, <span class="cf">function</span>(t) <span class="fu">has_flag</span>(w, t), <span class="fu">logical</span>(<span class="dv">1</span>))], <span class="at">collapse =</span> <span class="st">&quot; + &quot;</span>),</span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>  <span class="fu">character</span>(<span class="dv">1</span>))</span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">head</span>(<span class="fu">sort</span>(<span class="fu">table</span>(combo), <span class="at">decreasing =</span> <span class="cn">TRUE</span>), <span class="dv">12</span>), <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;tests&quot;</span>, <span class="st">&quot;records&quot;</span>))</span></code></pre></div>
+<table>
+<colgroup>
+<col width="89%" />
+<col width="10%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">tests</th>
+<th align="right">records</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">capital + urban</td>
+<td align="right">43</td>
+</tr>
+<tr class="even">
+<td align="left">duplicate</td>
+<td align="right">41</td>
+</tr>
+<tr class="odd">
+<td align="left">urban</td>
+<td align="right">19</td>
+</tr>
+<tr class="even">
+<td align="left">country_mismatch + issue_coordinate + outlier</td>
+<td align="right">17</td>
+</tr>
+<tr class="odd">
+<td align="left">sea + country_mismatch</td>
+<td align="right">16</td>
+</tr>
+<tr class="even">
+<td align="left">issue_taxon + issue_rounded</td>
+<td align="right">15</td>
+</tr>
+<tr class="odd">
+<td align="left">zero + equal + country_mismatch + duplicate + outlier +
+aohi</td>
+<td align="right">15</td>
+</tr>
+<tr class="even">
+<td align="left">establishment_managed</td>
+<td align="right">14</td>
+</tr>
+<tr class="odd">
+<td align="left">basis_living</td>
+<td align="right">13</td>
+</tr>
+<tr class="even">
+<td align="left">capital + gbif_headquarters + sea + country_mismatch +
+duplicate</td>
+<td align="right">10</td>
+</tr>
+<tr class="odd">
+<td align="left">sea + country_mismatch + issue_coordinate +
+outlier</td>
+<td align="right">8</td>
+</tr>
+<tr class="even">
+<td align="left">duplicate + basis_living</td>
+<td align="right">7</td>
+</tr>
+</tbody>
+</table>
+<p>The most common combination is <code>capital + urban</code>: a
+capital lies inside its own urban area, so in a rule that already
+includes <code>capital</code>, adding <code>urban</code> removes only
+the city records more than 10 km from the capital point. Of the 20
+zero-coordinate records, 15 carry six tests at once: <code>zero</code>,
+<code>equal</code>, <code>country_mismatch</code>, <code>outlier</code>,
+<code>aohi</code> (the inventory has a point at (0, 0)) and
+<code>duplicate</code>, since they share their coordinates and often
+their species. Natural Earth’s 1:10 million layer includes its
+fictitious Null Island at the origin; <code>zero</code> flags that
+location. The swapped records lie far from the other records of their
+species, so <code>outlier</code> flags all 25 of them. Records with a
+single flag (<code>duplicate</code>, <code>establishment_managed</code>,
+<code>basis_living</code>) are the ones a rule keeps or loses depending
+on whether that one test is in it.</p>
+</div>
+<div id="comparing-cleaning-rules" class="section level2">
+<h2>Comparing cleaning rules</h2>
+<p>A cleaning rule is a set of tests. Five rules, from loose to strict,
+show the range of choices on the same flags:</p>
+<ul>
+<li><p><code>coordinatecleaner</code>: the <a href="https://ropensci.github.io/CoordinateCleaner/">CoordinateCleaner</a>
+defaults of <code>clean_coordinates()</code> without the outlier test
+(invalid, zero, equal, capital, centroid, institution, GBIF
+headquarters, sea), the same rule as in <a href="rules.html">Choosing a
+cleaning rule</a>;</p></li>
+<li><p><code>coordinatecleaner_country</code>:
+<code>coordinatecleaner</code> plus the country check;</p></li>
+<li><p><code>coordinatecleaner_gbif</code>:
+<code>coordinatecleaner_country</code> plus GBIF’s coordinate and taxon
+warnings;</p></li>
+<li><p><code>wild</code>: <code>coordinatecleaner_gbif</code>, and also
+excludes living specimens and cultivated or managed
+individuals;</p></li>
+<li><p><code>strict</code>: all the tests in this example except GBIF’s
+rounding note, including duplicates.</p></li>
+</ul>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>rules <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>  <span class="at">coordinatecleaner =</span> <span class="fu">c</span>(<span class="st">&quot;invalid&quot;</span>, <span class="st">&quot;zero&quot;</span>, <span class="st">&quot;equal&quot;</span>, <span class="st">&quot;capital&quot;</span>, <span class="st">&quot;centroid&quot;</span>, <span class="st">&quot;institution&quot;</span>,</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>                        <span class="st">&quot;gbif_headquarters&quot;</span>, <span class="st">&quot;sea&quot;</span>))</span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a>rules<span class="sc">$</span>coordinatecleaner_country <span class="ot">&lt;-</span> <span class="fu">c</span>(rules<span class="sc">$</span>coordinatecleaner,</span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a>                                     <span class="st">&quot;country_mismatch&quot;</span>)</span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a>rules<span class="sc">$</span>coordinatecleaner_gbif <span class="ot">&lt;-</span> <span class="fu">c</span>(rules<span class="sc">$</span>coordinatecleaner_country,</span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a>                                  <span class="st">&quot;issue_coordinate&quot;</span>, <span class="st">&quot;issue_taxon&quot;</span>)</span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a>rules<span class="sc">$</span>wild <span class="ot">&lt;-</span> <span class="fu">c</span>(rules<span class="sc">$</span>coordinatecleaner_gbif,</span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a>                <span class="st">&quot;basis_living&quot;</span>, <span class="st">&quot;establishment_managed&quot;</span>)</span>
+<span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a>rules<span class="sc">$</span>strict <span class="ot">&lt;-</span> <span class="fu">setdiff</span>(all_tests, <span class="st">&quot;issue_rounded&quot;</span>)</span>
+<span id="cb11-11"><a href="#cb11-11" tabindex="-1"></a>t_all <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">tally_flags</span>(f, <span class="at">rules =</span> rules))</span>
+<span id="cb11-12"><a href="#cb11-12" tabindex="-1"></a>ladder <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">rule =</span> <span class="fu">names</span>(rules), <span class="at">tests =</span> <span class="fu">lengths</span>(rules),</span>
+<span id="cb11-13"><a href="#cb11-13" tabindex="-1"></a>                     <span class="at">removed =</span> <span class="fu">unlist</span>(t_all[<span class="dv">1</span>, <span class="fu">paste0</span>(<span class="st">&quot;removed_&quot;</span>, <span class="fu">names</span>(rules))], <span class="at">use.names =</span> <span class="cn">FALSE</span>),</span>
+<span id="cb11-14"><a href="#cb11-14" tabindex="-1"></a>                     <span class="at">kept =</span> <span class="fu">unlist</span>(t_all[<span class="dv">1</span>, <span class="fu">paste0</span>(<span class="st">&quot;kept_&quot;</span>, <span class="fu">names</span>(rules))], <span class="at">use.names =</span> <span class="cn">FALSE</span>))</span>
+<span id="cb11-15"><a href="#cb11-15" tabindex="-1"></a>ladder<span class="sc">$</span>added <span class="ot">&lt;-</span> <span class="fu">c</span>(ladder<span class="sc">$</span>removed[<span class="dv">1</span>], <span class="fu">diff</span>(ladder<span class="sc">$</span>removed))</span></code></pre></div>
+<table>
+<thead>
+<tr class="header">
+<th align="left">rule</th>
+<th align="right">tests</th>
+<th align="right">removed</th>
+<th align="right">kept</th>
+<th align="right">added</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">coordinatecleaner</td>
+<td align="right">8</td>
+<td align="right">124</td>
+<td align="right">2152</td>
+<td align="right">124</td>
+</tr>
+<tr class="even">
+<td align="left">coordinatecleaner_country</td>
+<td align="right">9</td>
+<td align="right">144</td>
+<td align="right">2132</td>
+<td align="right">20</td>
+</tr>
+<tr class="odd">
+<td align="left">coordinatecleaner_gbif</td>
+<td align="right">11</td>
+<td align="right">164</td>
+<td align="right">2112</td>
+<td align="right">20</td>
+</tr>
+<tr class="even">
+<td align="left">wild</td>
+<td align="right">13</td>
+<td align="right">205</td>
+<td align="right">2071</td>
+<td align="right">41</td>
+</tr>
+<tr class="odd">
+<td align="left">strict</td>
+<td align="right">20</td>
+<td align="right">272</td>
+<td align="right">2004</td>
+<td align="right">67</td>
+</tr>
+</tbody>
+</table>
+<p>The ladder removes 124 records under <code>coordinatecleaner</code>
+and 272 under <code>strict</code>. The country check adds 20, the GBIF
+warnings 20 and the living and cultivated records 41.
+<code>strict</code> adds the remaining 67 through its additional tests.
+The 20 records with <code>issue_rounded</code> also carry
+<code>issue_taxon</code>.</p>
+<p>For one rule, <code>plot()</code> on the summary draws a bar per
+test: the full bar is the share the test flags, the dark part the share
+for which it is the only reason the rule removes the record. A test with
+a long light bar and a short dark one mostly flags records that other
+tests in the rule remove anyway. <code>invalid</code> is 0 here because
+every example record has valid coordinates:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">plot</span>(<span class="fu">summary</span>(f, <span class="at">rules =</span> rules[<span class="st">&quot;coordinatecleaner_gbif&quot;</span>]))</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+<p><code>tally_flags()</code> returns <code>removed_&lt;rule&gt;</code>
+and <code>kept_&lt;rule&gt;</code> for every rule, plus
+<code>flagged_&lt;test&gt;</code> for every test, per group. Grouped by
+kingdom it shows whether a rule hits one group harder than another. The
+share of each kingdom’s records that each rule removes, rules in
+rows:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a>t_k <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">tally_flags</span>(f, <span class="at">by =</span> <span class="st">&quot;kingdom&quot;</span>, <span class="at">rules =</span> rules))</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a>share <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="fu">names</span>(rules), <span class="cf">function</span>(r) <span class="fu">round</span>(t_k[[<span class="fu">paste0</span>(<span class="st">&quot;removed_&quot;</span>, r)]] <span class="sc">/</span> t_k<span class="sc">$</span>n, <span class="dv">3</span>))</span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a><span class="fu">dimnames</span>(share) <span class="ot">&lt;-</span> <span class="fu">list</span>(t_k<span class="sc">$</span>kingdom, <span class="fu">names</span>(rules))</span></code></pre></div>
+<table>
+<thead>
+<tr class="header">
+<th align="left"></th>
+<th align="right">Animalia</th>
+<th align="right">Fungi</th>
+<th align="right">Plantae</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">coordinatecleaner</td>
+<td align="right">0.062</td>
+<td align="right">0.028</td>
+<td align="right">0.060</td>
+</tr>
+<tr class="even">
+<td align="left">coordinatecleaner_country</td>
+<td align="right">0.071</td>
+<td align="right">0.035</td>
+<td align="right">0.070</td>
+</tr>
+<tr class="odd">
+<td align="left">coordinatecleaner_gbif</td>
+<td align="right">0.084</td>
+<td align="right">0.043</td>
+<td align="right">0.075</td>
+</tr>
+<tr class="even">
+<td align="left">wild</td>
+<td align="right">0.108</td>
+<td align="right">0.063</td>
+<td align="right">0.086</td>
+</tr>
+<tr class="odd">
+<td align="left">strict</td>
+<td align="right">0.130</td>
+<td align="right">0.102</td>
+<td align="right">0.118</td>
+</tr>
+</tbody>
+</table>
+<p>The same table as a figure, one line per kingdom across the rule
+ladder:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>long <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(<span class="fu">names</span>(rules), <span class="cf">function</span>(r)</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">kingdom =</span> <span class="fu">rownames</span>(share), <span class="at">rule =</span> r, <span class="at">share =</span> share[, r])))</span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a>long<span class="sc">$</span>rule <span class="ot">&lt;-</span> <span class="fu">factor</span>(long<span class="sc">$</span>rule, <span class="at">levels =</span> <span class="fu">names</span>(rules))</span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a>kingdom_cols <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">Animalia =</span> <span class="st">&quot;#B5342B&quot;</span>, <span class="at">Fungi =</span> <span class="st">&quot;#2E6F9E&quot;</span>, <span class="at">Plantae =</span> <span class="st">&quot;#3F7A3D&quot;</span>)</span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a><span class="fu">ggplot</span>(long, <span class="fu">aes</span>(rule, share, <span class="at">colour =</span> kingdom, <span class="at">shape =</span> kingdom, <span class="at">group =</span> kingdom)) <span class="sc">+</span></span>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span> <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">2.5</span>) <span class="sc">+</span></span>
+<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> kingdom_cols) <span class="sc">+</span></span>
+<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">labels =</span> <span class="cf">function</span>(v) <span class="fu">paste0</span>(<span class="dv">100</span> <span class="sc">*</span> v, <span class="st">&quot; %&quot;</span>)) <span class="sc">+</span></span>
+<span id="cb14-9"><a href="#cb14-9" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">&quot;records removed&quot;</span>) <span class="sc">+</span></span>
+<span id="cb14-10"><a href="#cb14-10" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">17</span>) <span class="sc">+</span></span>
+<span id="cb14-11"><a href="#cb14-11" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">axis.text.x =</span> <span class="fu">element_text</span>(<span class="at">angle =</span> <span class="dv">35</span>, <span class="at">hjust =</span> <span class="dv">1</span>),</span>
+<span id="cb14-12"><a href="#cb14-12" tabindex="-1"></a>        <span class="at">panel.background =</span> <span class="fu">element_rect</span>(<span class="at">fill =</span> <span class="st">&quot;transparent&quot;</span>, <span class="at">colour =</span> <span class="cn">NA</span>),</span>
+<span id="cb14-13"><a href="#cb14-13" tabindex="-1"></a>        <span class="at">plot.background =</span> <span class="fu">element_rect</span>(<span class="at">fill =</span> <span class="st">&quot;transparent&quot;</span>, <span class="at">colour =</span> <span class="cn">NA</span>),</span>
+<span id="cb14-14"><a href="#cb14-14" tabindex="-1"></a>        <span class="at">legend.background =</span> <span class="fu">element_rect</span>(<span class="at">fill =</span> <span class="st">&quot;transparent&quot;</span>, <span class="at">colour =</span> <span class="cn">NA</span>))</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+</div>
+<div id="record-age-and-coordinate-uncertainty" class="section level2">
+<h2>Record age and coordinate uncertainty</h2>
+<p>Year and stated coordinate uncertainty are not tests. They stay raw
+columns and are cut into bins at tally time, so the same flags support
+any age or precision threshold. Grouping by year bin shows where a rule
+removes most:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a>t_y <span class="ot">&lt;-</span> <span class="fu">tally_flags</span>(f, <span class="at">bins =</span> <span class="fu">list</span>(<span class="at">year =</span> <span class="fu">c</span>(<span class="dv">1900</span>, <span class="dv">1950</span>, <span class="dv">2000</span>)),</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>                   <span class="at">rules =</span> rules[<span class="st">&quot;coordinatecleaner_country&quot;</span>])</span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a>t_y<span class="sc">$</span>share <span class="ot">&lt;-</span> <span class="fu">round</span>(t_y<span class="sc">$</span>removed_coordinatecleaner_country <span class="sc">/</span> t_y<span class="sc">$</span>n, <span class="dv">3</span>)</span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a>shown <span class="ot">&lt;-</span> t_y[, <span class="fu">c</span>(<span class="st">&quot;year_bin&quot;</span>, <span class="st">&quot;n&quot;</span>, <span class="st">&quot;flagged_capital&quot;</span>, <span class="st">&quot;removed_coordinatecleaner_country&quot;</span>, <span class="st">&quot;share&quot;</span>)]</span></code></pre></div>
+<table>
+<thead>
+<tr class="header">
+<th align="left">year</th>
+<th align="right">n</th>
+<th align="right">flagged by capital</th>
+<th align="right">removed</th>
+<th align="right">share</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">&lt;1900</td>
+<td align="right">267</td>
+<td align="right">31</td>
+<td align="right">37</td>
+<td align="right">0.139</td>
+</tr>
+<tr class="even">
+<td align="left">1900-1950</td>
+<td align="right">605</td>
+<td align="right">34</td>
+<td align="right">53</td>
+<td align="right">0.088</td>
+</tr>
+<tr class="odd">
+<td align="left">1950-2000</td>
+<td align="right">846</td>
+<td align="right">7</td>
+<td align="right">37</td>
+<td align="right">0.044</td>
+</tr>
+<tr class="even">
+<td align="left">&gt;=2000</td>
+<td align="right">558</td>
+<td align="right">3</td>
+<td align="right">17</td>
+<td align="right">0.030</td>
+</tr>
+</tbody>
+</table>
+<p>The rule removes 13.9 % of the records before 1900 and 3.2 % of those
+from 2000 on, because the capital-georeferenced herbarium sheets were
+simulated with years before 1950. Uncertainty bins work the same way;
+records without a stated uncertainty form the group
+<code>&quot;missing&quot;</code>:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a>t_u <span class="ot">&lt;-</span> <span class="fu">tally_flags</span>(f, <span class="at">bins =</span> <span class="fu">list</span>(<span class="at">coordinateuncertaintyinmeters =</span> <span class="fu">c</span>(<span class="dv">100</span>, <span class="dv">1000</span>)),</span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a>                   <span class="at">rules =</span> rules[<span class="st">&quot;coordinatecleaner_country&quot;</span>])</span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a>shown <span class="ot">&lt;-</span> t_u[, <span class="fu">c</span>(<span class="st">&quot;coordinateuncertaintyinmeters_bin&quot;</span>, <span class="st">&quot;n&quot;</span>,</span>
+<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a>                 <span class="st">&quot;removed_coordinatecleaner_country&quot;</span>, <span class="st">&quot;kept_coordinatecleaner_country&quot;</span>)]</span></code></pre></div>
+<table>
+<thead>
+<tr class="header">
+<th align="left">uncertainty (m)</th>
+<th align="right">n</th>
+<th align="right">removed</th>
+<th align="right">kept</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">&lt;100</td>
+<td align="right">775</td>
+<td align="right">58</td>
+<td align="right">717</td>
+</tr>
+<tr class="even">
+<td align="left">100-1000</td>
+<td align="right">370</td>
+<td align="right">23</td>
+<td align="right">347</td>
+</tr>
+<tr class="odd">
+<td align="left">&gt;=1000</td>
+<td align="right">736</td>
+<td align="right">36</td>
+<td align="right">700</td>
+</tr>
+<tr class="even">
+<td align="left">missing</td>
+<td align="right">395</td>
+<td align="right">27</td>
+<td align="right">368</td>
+</tr>
+</tbody>
+</table>
+<p>A threshold on uncertainty is then a filter on the raw column next to
+the rule, for example keeping records with a stated uncertainty of at
+most 1 km:</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a>kept <span class="ot">&lt;-</span> <span class="fu">keep_unflagged</span>(f, rules<span class="sc">$</span>coordinatecleaner_country)</span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a>kept <span class="ot">&lt;-</span> kept[<span class="fu">which</span>(kept<span class="sc">$</span>coordinateuncertaintyinmeters <span class="sc">&lt;=</span> <span class="dv">1000</span>), ]</span>
+<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a><span class="fu">c</span>(<span class="at">records =</span> <span class="fu">nrow</span>(f), <span class="at">kept =</span> <span class="fu">nrow</span>(kept))</span>
+<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a><span class="co">#&gt; records    kept </span></span>
+<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a><span class="co">#&gt;    2276    1424</span></span></code></pre></div>
+</div>
+<div id="the-cleaned-table" class="section level2">
+<h2>The cleaned table</h2>
+<p>Applying a rule is one call to <code>keep_unflagged()</code>. The
+flags stay attached, so a later analysis can still tell which tests the
+kept records passed and can tighten the rule without rerunning
+anything:</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a>clean <span class="ot">&lt;-</span> <span class="fu">keep_unflagged</span>(f, rules<span class="sc">$</span>wild)</span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a><span class="fu">nrow</span>(clean)</span>
+<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a><span class="co">#&gt; [1] 2071</span></span>
+<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a><span class="fu">table</span>(clean<span class="sc">$</span>truth)</span>
+<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb18-6"><a href="#cb18-6" tabindex="-1"></a><span class="co">#&gt; background  duplicate    negated    rounded </span></span>
+<span id="cb18-7"><a href="#cb18-7" tabindex="-1"></a><span class="co">#&gt;       1998         40          8         25</span></span></code></pre></div>
+<p>The <code>wild</code> rule keeps 1,998 of the 2,000 background
+records and removes every injected error except the 40 duplicates, which
+it does not target, and 25 of the 30 whole-degree records and the 7
+negated records, which no record test can see. The 20 records with a
+fuzzy taxon match are removed through <code>issue_taxon</code>, although
+their coordinates are fine.</p>
+</div>
+<div id="practical-guidance" class="section level2">
+<h2>Practical guidance</h2>
+<ul>
+<li><p><strong>Run every test the columns allow.</strong>
+<code>flag_occurrences()</code> does so without <code>tests</code>, and
+<code>test_plan()</code> shows what did not run and why. The pass over
+the records is the expensive step; rules are a bit-mask query
+afterwards. On an AMD Ryzen 7 5700G the nine CoordinateCleaner tests
+that need only coordinates and a species took 1.9 s for one million
+records in memory (see the timings in <a href="coordinatecleaner.html#timings">Compatibility with
+CoordinateCleaner</a>).</p></li>
+<li><p><strong><code>country_mismatch</code> needs a country code and
+flags records without one.</strong> A record with no code, or one that
+falls at sea, is flagged, as in <a href="https://ropensci.github.io/CoordinateCleaner/">CoordinateCleaner</a>.
+In a GBIF table where many records lack <code>countrycode</code>, that
+test alone can flag a large share; the tally per test shows it before it
+goes into a rule.</p></li>
+<li><p><strong><code>sea</code> depends on the land scale.</strong> The
+default 1:10 million land includes small islands such as the Azores and
+Reunion. <code>reference = &quot;CoordinateCleaner&quot;</code> selects its
+<code>cc_sea()</code> default of 1:110 million; an explicit
+<code>land_scale</code> selects the scale with either reference. <a href="reference-data.html">Reference data</a> shows the size of the
+difference.</p></li>
+<li><p><strong><code>duplicate</code> depends on what counts as the same
+record.</strong> By default it is the same coordinates and the same
+<code>species</code> value. Adding
+<code>duplicate_by = &quot;eventdate&quot;</code> keeps repeat visits apart;
+<code>duplicate_cell = 0.1</code> treats records in the same 0.1-degree
+cell as duplicates, which suits a grid-based analysis. On streamed input
+the test compares records across all input files, as on a data
+frame.</p></li>
+<li><p><strong>GBIF issue tests are GBIF’s own processing
+results.</strong> They catch errors that the spatial tests cannot see (a
+swapped coordinate that still lands on land, a fuzzy taxon match). GBIF
+sets <code>COORDINATE_ROUNDED</code> when processing rounds a coordinate
+to six decimals. The named cleaning rules leave this processing note
+out.</p></li>
+<li><p><strong>Do not cut at a threshold during flagging.</strong> Year,
+uncertainty and any other numeric field belong in <code>bins</code> or
+in a subset after the rule, so one flag pass serves every threshold an
+analysis or a reviewer asks for.</p></li>
+</ul>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

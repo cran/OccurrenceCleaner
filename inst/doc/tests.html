@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>The tests in detail</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">The tests in detail</h1>
+
+
+
+<p>This article explains how each test checks a record, which fields it
+needs, and which arguments control its behaviour. It covers:</p>
+<ul>
+<li><p>Eleven coordinate tests adapted from <a href="https://ropensci.github.io/CoordinateCleaner/">CoordinateCleaner</a>
+(Zizka et al. <a href="https://doi.org/10.1111/2041-210X.13152">2019</a>). Their buffers
+use CoordinateCleaner’s defaults. The article <a href="coordinatecleaner.html">Compatibility with CoordinateCleaner</a>
+explains differences in their results.</p></li>
+<li><p>Eight additional tests using fields from the Global Biodiversity
+Information Facility (GBIF).</p></li>
+<li><p>Two additional tests comparing a record’s location on land or at
+sea with the habitat associated with its genus.</p></li>
+</ul>
+<p>The remaining tests are covered in separate articles:</p>
+<ul>
+<li><p>Four fossil tests: <a href="fossils.html">Cleaning fossil
+records</a>.</p></li>
+<li><p>Geographic outliers, two dataset tests, and <code>aohi</code>: <a href="outliers.html">Outliers and dataset tests</a>.</p></li>
+<li><p>Species ranges (<code>range</code>): <a href="gazetteers.html">Custom reference points and
+polygons</a>.</p></li>
+</ul>
+<p>Each test also has its own help page, such as <a href="https://gillescolling.com/OccurrenceCleaner/reference/test_capital.html"><code>?test_capital</code></a>
+and <a href="https://gillescolling.com/OccurrenceCleaner/reference/test_sea.html"><code>?test_sea</code></a>.
+The full list of tests and the integer that stores their results are at
+the end of the article. Installation is covered in <a href="OccurrenceCleaner.html">Get started</a>.</p>
+<div id="coordinate-validity" class="section level2">
+<h2>Coordinate validity</h2>
+<p><code>invalid</code> flags a coordinate that is missing, not a
+number, or outside [-180, 180] x [-90, 90]. Text columns are coerced to
+numbers first, as in <a href="https://ropensci.github.io/CoordinateCleaner/">CoordinateCleaner</a>’s
+<code>cc_val</code>:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(OccurrenceCleaner)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">species =</span> <span class="st">&quot;a&quot;</span>,</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>                <span class="at">decimalLongitude =</span> <span class="fu">c</span>(<span class="st">&quot;16.37&quot;</span>, <span class="st">&quot;abc&quot;</span>, <span class="cn">NA</span>, <span class="st">&quot;200&quot;</span>, <span class="st">&quot;-180&quot;</span>),</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>                <span class="at">decimalLatitude =</span> <span class="fu">c</span>(<span class="st">&quot;48.21&quot;</span>, <span class="st">&quot;10&quot;</span>, <span class="st">&quot;10&quot;</span>, <span class="st">&quot;10&quot;</span>, <span class="st">&quot;-90&quot;</span>))</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">flag_occurrences</span>(x, <span class="at">tests =</span> <span class="fu">c</span>(<span class="st">&quot;invalid&quot;</span>, <span class="st">&quot;zero&quot;</span>, <span class="st">&quot;sea&quot;</span>))</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>f[, <span class="fu">c</span>(<span class="st">&quot;decimalLongitude&quot;</span>, <span class="st">&quot;decimalLatitude&quot;</span>, <span class="st">&quot;flag_invalid&quot;</span>, <span class="st">&quot;flag_zero&quot;</span>, <span class="st">&quot;flag_sea&quot;</span>)]</span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a><span class="co">#&gt;   decimalLongitude decimalLatitude flag_invalid flag_zero flag_sea</span></span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a><span class="co">#&gt; 1            16.37           48.21        FALSE     FALSE    FALSE</span></span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a><span class="co">#&gt; 2              abc              10         TRUE     FALSE    FALSE</span></span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a><span class="co">#&gt; 3             &lt;NA&gt;              10         TRUE     FALSE    FALSE</span></span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a><span class="co">#&gt; 4              200              10         TRUE     FALSE    FALSE</span></span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a><span class="co">#&gt; 5             -180             -90        FALSE     FALSE    FALSE</span></span></code></pre></div>
+<p>A record that fails <code>invalid</code> gets no other spatial flag:
+there is no point to test, so <code>zero</code> and <code>sea</code>
+stay <code>FALSE</code> for the second to fourth rows. CoordinateCleaner
+instead returns <code>NA</code> or “clean” for such rows depending on
+the test; <a href="coordinatecleaner.html">Compatibility with
+CoordinateCleaner</a> lists the cases. The boundary values (-180, -90)
+are valid.</p>
+</div>
+<div id="zero-and-equal-coordinates" class="section level2">
+<h2>Zero and equal coordinates</h2>
+<p><code>zero</code> flags records with a longitude or latitude of
+exactly zero, and records within 0.5 degrees of (0, 0), measured as a
+planar distance in degrees. <code>equal</code> flags records whose
+absolute longitude equals their absolute latitude, a common data-entry
+error where one value was copied into both fields:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">species =</span> <span class="st">&quot;a&quot;</span>,</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>                <span class="at">decimalLongitude =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">25.3</span>, <span class="fl">0.3</span>, <span class="fl">0.4</span>, <span class="dv">10</span>, <span class="sc">-</span><span class="dv">10</span>, <span class="fl">10.0001</span>),</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>                <span class="at">decimalLatitude =</span> <span class="fu">c</span>(<span class="fl">42.1</span>, <span class="dv">0</span>, <span class="fl">0.3</span>, <span class="fl">0.4</span>, <span class="dv">10</span>, <span class="dv">10</span>, <span class="dv">10</span>))</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">flag_occurrences</span>(x, <span class="at">tests =</span> <span class="fu">c</span>(<span class="st">&quot;zero&quot;</span>, <span class="st">&quot;equal&quot;</span>))</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="fu">cbind</span>(x[, <span class="dv">2</span><span class="sc">:</span><span class="dv">3</span>], <span class="at">dist_deg =</span> <span class="fu">round</span>(<span class="fu">sqrt</span>(x[, <span class="dv">2</span>]<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> x[, <span class="dv">3</span>]<span class="sc">^</span><span class="dv">2</span>), <span class="dv">3</span>), f[, <span class="fu">c</span>(<span class="st">&quot;flag_zero&quot;</span>, <span class="st">&quot;flag_equal&quot;</span>)])</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="co">#&gt;   decimalLongitude decimalLatitude dist_deg flag_zero flag_equal</span></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="co">#&gt; 1           0.0000            42.1   42.100      TRUE      FALSE</span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="co">#&gt; 2          25.3000             0.0   25.300      TRUE      FALSE</span></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="co">#&gt; 3           0.3000             0.3    0.424      TRUE       TRUE</span></span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="co">#&gt; 4           0.4000             0.4    0.566     FALSE       TRUE</span></span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="co">#&gt; 5          10.0000            10.0   14.142     FALSE       TRUE</span></span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a><span class="co">#&gt; 6         -10.0000            10.0   14.142     FALSE       TRUE</span></span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a><span class="co">#&gt; 7          10.0001            10.0   14.142     FALSE      FALSE</span></span></code></pre></div>
+<p>The point at (0.3, 0.3) is 0.42 degrees from the origin and flagged,
+the one at (0.4, 0.4) is 0.57 degrees away and not. The radius is set
+with <code>buffers = list(zero = ...)</code> in degrees:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">flag_occurrences</span>(x[<span class="dv">3</span><span class="sc">:</span><span class="dv">4</span>, ], <span class="at">tests =</span> <span class="st">&quot;zero&quot;</span>, <span class="at">buffers =</span> <span class="fu">list</span>(<span class="at">zero =</span> <span class="dv">1</span>))<span class="sc">$</span>flag_zero</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="co">#&gt; [1] TRUE TRUE</span></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="fu">flag_occurrences</span>(x[<span class="dv">3</span><span class="sc">:</span><span class="dv">4</span>, ], <span class="at">tests =</span> <span class="st">&quot;zero&quot;</span>, <span class="at">buffers =</span> <span class="fu">list</span>(<span class="at">zero =</span> <span class="dv">0</span>))<span class="sc">$</span>flag_zero</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co">#&gt; [1] FALSE FALSE</span></span></code></pre></div>
+<p>With <code>zero = 0</code> only exact zeros are flagged, which is
+what <a href="https://ropensci.github.io/CoordinateCleaner/">CoordinateCleaner</a>
+3.0.1 does in practice; <a href="coordinatecleaner.html">Compatibility
+with CoordinateCleaner</a> explains why its documented 0.5-degree buffer
+is not applied there.</p>
+</div>
+<div id="proximity-to-reference-points" class="section level2">
+<h2>Proximity to reference points</h2>
+<p><code>capital</code>, <code>centroid</code>, <code>institution</code>
+and <code>gbif_headquarters</code> flag records within a fixed distance
+of a reference point: 10 km of a country capital, 1 km of a country or
+province centroid, 100 m of a biodiversity institution, and 1 km of the
+GBIF headquarters in Copenhagen (12.58 E, 55.67 N). Records end up at
+such points when a collector, a database or a georeferencing tool
+assigns the coordinates of the place that holds or names the specimen
+instead of where it was found.</p>
+<p>The distance is the geodesic distance on the WGS84 ellipsoid, and the
+buffer is closed: a record at exactly the buffer distance is flagged.
+Candidates are found with a kd-tree on the unit sphere, and each
+candidate is decided with the Vincenty inverse formula. The GBIF
+headquarters, a single fixed point, show the edge directly. Points due
+north of it at 990 m to 1,010 m:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">990</span>, <span class="dv">999</span>, <span class="fl">999.9</span>, <span class="fl">1000.1</span>, <span class="dv">1001</span>, <span class="dv">1010</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>p <span class="ot">&lt;-</span> geosphere<span class="sc">::</span><span class="fu">destPoint</span>(<span class="fu">c</span>(<span class="fl">12.58</span>, <span class="fl">55.67</span>), <span class="at">b =</span> <span class="dv">0</span>, <span class="at">d =</span> d)</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">species =</span> <span class="st">&quot;a&quot;</span>, <span class="at">decimalLongitude =</span> p[, <span class="dv">1</span>], <span class="at">decimalLatitude =</span> p[, <span class="dv">2</span>])</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="fu">data.frame</span>(<span class="at">distance_m =</span> d, <span class="at">flag =</span> <span class="fu">flag_occurrences</span>(x, <span class="at">tests =</span> <span class="st">&quot;gbif_headquarters&quot;</span>)<span class="sc">$</span>flag_gbif_headquarters)</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">#&gt;   distance_m  flag</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="co">#&gt; 1      990.0  TRUE</span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co">#&gt; 2      999.0  TRUE</span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="co">#&gt; 3      999.9  TRUE</span></span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="co">#&gt; 4     1000.1 FALSE</span></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="co">#&gt; 5     1001.0 FALSE</span></span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="co">#&gt; 6     1010.0 FALSE</span></span></code></pre></div>
+<p>The flag switches between 999.9 m and 1000.1 m, at the same distance
+in every direction. <a href="https://ropensci.github.io/CoordinateCleaner/">CoordinateCleaner</a>
+draws each buffer as a polygon with vertices on the circle, so its edge
+lies between 99.7 % and 100 % of the buffer depending on the bearing;
+records in that thin band are the only difference between the two
+packages for these tests.</p>
+<p>Buffers are changed per test, in metres:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">flag_occurrences</span>(x, <span class="at">tests =</span> <span class="st">&quot;gbif_headquarters&quot;</span>,</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>                 <span class="at">buffers =</span> <span class="fu">list</span>(<span class="at">gbif_headquarters =</span> <span class="dv">995</span>))<span class="sc">$</span>flag_gbif_headquarters</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="co">#&gt; [1]  TRUE FALSE FALSE FALSE FALSE FALSE</span></span></code></pre></div>
+<p>A buffer of zero flags only records at the reference coordinates
+themselves. The size of the capital buffer matters more than any other,
+because 10 km around a capital covers whole cities with real records in
+them. Records spread evenly over the 40 km around Vienna show how the
+flagged share grows with the buffer:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="dv">3000</span></span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>p <span class="ot">&lt;-</span> geosphere<span class="sc">::</span><span class="fu">destPoint</span>(<span class="fu">c</span>(<span class="fl">16.37</span>, <span class="fl">48.21</span>), <span class="at">b =</span> <span class="fu">runif</span>(m, <span class="dv">0</span>, <span class="dv">360</span>), <span class="at">d =</span> <span class="dv">40000</span> <span class="sc">*</span> <span class="fu">sqrt</span>(<span class="fu">runif</span>(m)))</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">species =</span> <span class="st">&quot;a&quot;</span>, <span class="at">decimalLongitude =</span> p[, <span class="dv">1</span>], <span class="at">decimalLatitude =</span> p[, <span class="dv">2</span>])</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>radii <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">5</span>, <span class="dv">10</span>, <span class="dv">15</span>, <span class="dv">20</span>, <span class="dv">30</span>) <span class="sc">*</span> <span class="dv">1000</span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>share <span class="ot">&lt;-</span> <span class="fu">vapply</span>(radii, <span class="cf">function</span>(r)</span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>  <span class="fu">mean</span>(<span class="fu">flag_occurrences</span>(x, <span class="at">tests =</span> <span class="st">&quot;capital&quot;</span>, <span class="at">buffers =</span> <span class="fu">list</span>(<span class="at">capital =</span> r))<span class="sc">$</span>flag_capital), <span class="fu">numeric</span>(<span class="dv">1</span>))</span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">data.frame</span>(<span class="at">km =</span> radii <span class="sc">/</span> <span class="dv">1000</span>, <span class="at">share =</span> share), <span class="fu">aes</span>(km, share)) <span class="sc">+</span></span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span> <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">2.5</span>) <span class="sc">+</span></span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">labels =</span> <span class="cf">function</span>(v) <span class="fu">paste0</span>(<span class="dv">100</span> <span class="sc">*</span> v, <span class="st">&quot; %&quot;</span>)) <span class="sc">+</span></span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;capital buffer (km)&quot;</span>, <span class="at">y =</span> <span class="st">&quot;records flagged&quot;</span>) <span class="sc">+</span></span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">17</span>) <span class="sc">+</span></span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">panel.background =</span> <span class="fu">element_rect</span>(<span class="at">fill =</span> <span class="st">&quot;transparent&quot;</span>, <span class="at">colour =</span> <span class="cn">NA</span>),</span>
+<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a>        <span class="at">plot.background =</span> <span class="fu">element_rect</span>(<span class="at">fill =</span> <span class="st">&quot;transparent&quot;</span>, <span class="at">colour =</span> <span class="cn">NA</span>))</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAnAAAAFQCAMAAAAIibM6AAABVlBMVEUAAAAAADoAAGYAOjoAOmYAOpAAZrY6AAA6OgA6Ojo6OmY6ZmY6ZpA6ZrY6kLY6kNtNTU1NTW5NTY5Nbm5Nbo5NbqtNjshmAABmOgBmOjpmOmZmOpBmZjpmZmZmZpBmkJBmkLZmkNtmtttmtv9uTU1uTW5ubk1ubo5ujqtujshuq8huq+SOTU2OTW6Obk2Obm6OyKuOyMiOyOSOyP+QOgCQOjqQZjqQZmaQZpCQkGaQkLaQttuQ2/+rbk2rjm6rjsiryOSryP+r5OSr5P+2ZgC2Zjq2kDq2kGa2kJC2tma2tpC2tra2ttu229u22/+2/9u2///Ijk3Ijm7Iq27Iq47I5P/I///bkDrbkGbbtmbbtpDbtrbb27bb29vb2//b///kq27kq47kyI7kyKvk///r6+v/tmb/yI7/25D/27b/29v/5Kv/5Mj//7b//8j//9v//+T///92zCe0AAAACXBIWXMAAA7DAAAOwwHHb6hkAAAZi0lEQVR4nO2d/3/TRprH5QTiQmGjcCSht7BLS2iXxsfdQY7uHQ3XuwS4LQsb0wspAS5uN3UCSWzP///LzRfJlmxJnhk9Gj+jPJ/XK8Rf5I8/kd7MV2kUMBLJoYJZByCdLxFwJKci4EhORcCRnIqAIzkVAUdyKgKO5FQEHMmpCDiSUxFwJKeqHrjffoO3hPbDH9GHjFoRCTjmRUQfMhJw2n74I/qQkYDT9sMf0YeMBJy2H/6IPmQk4LT98Ef0ISMBp+2HP6IPGQk4bT/8EX3IGAQaNBFwzIuI+DMGSlM3A/3SLKHfU15ExJ+RgDPwwx8RfcYg0COOgGNeRESfkYAz8cMfEX1GAs7ED39E/BmpDWfghz8i9oy6BRwBJ/3wR0SeUaIGPA53+iQM/+GBfHQ/DL/ZjV8fPAmX5Mud5cOsz+HeU8oPf0TcGRVqsDMNvVYo9DB+dO1N9EZ7+fBoaUu8/DDzg6j3VOSHPyLqjFHRBgtcO7x3yE5avBTrhN8eDn4K19Xrvda6/Mkr4FDvqdgPf0TMGeOqFBS4XivmabApHql/mQJusLmSW8Bh3lNDP/wREWccNt1AgTsKY556rRXxqx3VqYNNVcK1VyY+8xvpHIjzNm0TK+CW/vt/12Sn4WRNVqYd0W6T5Mk23MndLQLuHCrQ4M0KuM7S17LTsD4BnOql8gKuE4b3Mj6Jty4Y+eGPiDRjauQNtErthNd3Gft17dqbceCkeAHHi7nT1vrkJ3HuqbQf/og4M6ZH3mDbcIovjllPUdUejosw1ZDjVav8GRfKPTXmhz8iyoxjI72gwJ2syU4DB26slyp1xOkj4FKW4Ib4Mo7PLIACN9hc+kFUqYIqMQ73OlxPvrnOCLi0JbghuowTM1mwA78nazkzDUwVcIzacClLcENsGSdnToEvojn95zC8LhtyYi71+u7onWjM95c16qWOLMENcWXMOjGErtrS9sMfEVnGzBORCDhtP/wRcWXMPhGJgNP2wx8RVcacE98IOG0//BExZcw70ZKA0/bDHxFRxtwTewk4bT/8EfFkzD+RnIDT9sMfEU3GggsXCDhtP/wRkWQsvC6LgNP2wx8RR8bi6wAJOG0//BFRZJxyHSABp+2HPyKGjNOuOyXgtP3wR0SQcep1zgScth/+iLPPOP26egJO2w9/xJln1FjHgYDT9sMfccYZdZapIeD0/fBHnG1GLd4IOH0//BFnmlELNwLOwA9/xFlm1OSNgNP3wx9xhhl1eSPg9P3wR5xdRm3eLIDrv3uR1l8PNL+rbAxDS2g//BFnllGfNwvgzlaDtOZ2dL+sZAxDS2g//BFnlFGvexr7mZdw393iuhkEjc9v3WwGjVt/oBLO1hLccBYZjXizbcOdrTYeywfHzQsABZwPR9ODiDPJaISbNXDbwZ3oUTdYMPm+MjEMLaH98EecRUZD3iyBO1sdNtwSD0vIg6PpQcQZZDTlrTxwx00CztoS3NB1RmPeLIHrbwSL0cNtqlLtLcENHWc05822DdcNgisvD1j//Y2g8b3pd9rGMLSE9sMf0XFGs+5p7Gc50/C2GY3CNe5MvmkWgOSntJaK1tcU4Nin55/xL5y/DTAIx7woPjyI6DSjTfHGaC7VwA9/RJcZLXkj4PT98Ed0mNGWtxLA7T+6dHnn7M+v7L7XJoahJbQf/ojuMlrzZg3c8Q05bX+2OhwfKSUPjqYHEZ1ltOfNfi41uPLj6txO/1kQlOym6scwtIT2wx/RUUar4ZChn+1c6kI03bBHA7/2luCGLjKW4s16pqHxfQQcTW2VsAQ3dJCxFG6l5lIVcDR5X8IS3LD6jCV5swaOSjgIS3DDyjOW5c2+DbeogOvT5H0JS3DDqjOW5s0WuONmcPX96tzfaPK+lCW4YcUZy/NmPw4HNXlvEMPQEtoPf8SKM5brnsZ+tjMN/eeX5OT9/5WOoB3D0BLaD3/EajOC8EZzqfp++CNWmhEENwLOwA9/xCozAvFmC9ynDyM5i2FoCe2HP2KFGaF4sx6HS117P/+lkxiGltB++CNWlxGMN1vgvhCn+waXhsiVHYvz4Gh6ELGyjHC82Vap/Y3gqji5vP9M/H7bLHvKiAdH04OIFWWE6Z7GfnbA7Q1Pg5OPusHFctc2eHA0PYhYTUZQ3oCuvC89g+/B0fQgYiUZQXEj4Az88EesIiMwb/ZX3o8Ws+G16XGTqlQbS3BDcEdo3uzbcA15RWr/5yZvw33cKNtN9eBoehARPiM4b9YzDU/F8NslMThyVYzKlT1lxIOj6UFE8Izi2npYR/uprf0bcgDuwmPRjLtQ9hQlD46mBxGhM4ryDQ1wXEDTWtoxDC2h/fBHhM2ohkMwAec6hqEltB/+iKAZo+E3JMDR5D2IJbghnGPcXcABHE3ew1iCG4I5DrunSICjyXsQS3BDKMfRcAgO4Iom73utFfHr9H4YfrMbvzh4Ei49EA86y4fWMcxEwNkrMfyGBLiCyft2KIDrtUKua2/iF5cPj5a2xMsP7WOYiYCzVnK4FwdwBXOpnVAC1wm/PRz8FK6rF3utdfmTV8D5cDQ9iAiTMX12CHbgTtb+VVSpg01BlvqXKeAGmyu5BZwPR9ODiCAZx85GwgFc7uQ9b8DJNlzUkGtHdepgU5Vw7ZWMACRMgl0p2kCFwOVO3vO2mmTtZE1Wph3Rbote5224k7tbBBxuzYy3KcDlTN6LjkEmcKqXygs43sS7N+nmQ33lQcTyGSfPDsFRpbLsyXuJWSZw6u27W5zI09a6ZQwzEXDmyjgbCQ1wLGPyvhMqLW31FFXt4bgIUw05XrXKH6sYZiLgjJV19hsm4CY0Am6slyp1xOkj4FKW4IZlHLMvlsEDXDR1/+7H36cvZ1Ad1LYYh3sdJmpPUcARcGlLcMMSjjkXZ2EB7ulo6n4uC7ixmQamCjhGbbiUJbihvWPeyeRIgNsb8XbhcfqtxFzq9d3ky3LM95c16qWOLMENrR1zL17AAZy4X6pcybz/FGTFVR+OpgcR7TPmXyyDAzi5qLSawN+jG4PYW4IbWjoWXJyFBTjecOvKwq30Jan6MQwtof3wR7TNWHQxICLgFGp0n4YSluCGNo7Fa4fgAI5t84pU1qt0n4YyluCGFo5T1qpBAlw3aHzFew4LB/3tsgsn6ccwtIT2wx/RJuO0a+uRAMeLuLmdaOl86jRYW4IbGjtOXcsBC3Bs//c78qap848z3qwmhqEltB/+iOYZp68dgga4GcQwtIT2wx/ROKPGWjUEnLYltB/+iKYZddZGmj1w/e9upfUH6jTYWoIbmjjqLaU6e+DGrrqfmLyvLoahJbQf/ohGGTWX7p09cP3/+Y8XKf2VSjhbS3BDfUfdpQZnD5yYWui/g6DMNIahJbQf/ogGGbWXtsQBHMx8lmkMQ0toP/wR9TPqL6WKAbjgy/ercy+Hy3VB3MDSg6PpQUTtjAZL984eOLZNnQYoS3BDPUeTpaIRANd/JK5Hnb8U6zIBZ2sJbqh1NI2WJkcAHIM6J8k0hqEltB/+iFoZzXhDAlz/O4jRXtMYhpbQfvgj6mQ0vfMCDuDA5cHR9CCiRkZT3gg4fUtoP/wRp2c05o2A07eE9sMfcWpGc94IOH1LaD/8EadltOCNgNO3hPbDH7E4o2H3NLa0DpPjR8Dp+uGPWJjRjjcCTt8S2g9/xKKMdrhhA+7TixcQM6leHE0PIhZktOUNDXD7/7gjLhbkWpx8s6IYhpbQfvgj5me05g0LcN1ALpYfXLjZLHmZ4IyWMD5fmt1S0foqBm5b3X+m8X3qJjRlsCvvMW4J7Yc/Yl5G+/INSwknl+pi8qJ7WlukhCW4YaZjGd6QABfdfkYUcwRcCUtwwwxHy+GQoWWJz2b62QMna1RarquMJbjhpGNJ3pAAJ9pwahkb/i/EEpgeHE0PImZkLIkbGuDkgAivUUc3oXEQw9AS2g9/xMmMpXnDApy4J2/jy8RNaFzEMLSE9sMfcSJjed7QADeLGIaW0H74I45nBOCNgNO3hPbDH3EsIwRvCIDrv3tBSz0AWYIbJhzLdk9jSwCPlJ8xcLSYDZwluOHIEYg3BMCp5bpuBkHj81s3edeBluuytwQ3HDoC4YYBOKmz1YZaavW4eQHiClUPjqYHEUcZwXjDAtx24p73NPBrbQluGDnC8YYEuMQEKs2llrAEN1SOgLzhA45uDFLCEtxQOkLyhgQ4cTfB6CHNpZawhDYUqEF1TyPhAE7MpV55ecD672/QXGoJS1i74UAVpCkS4MRcqlID4kY0HhxNDyJWgBse4Nin55/xP27+NswqSviPJv6IlRRweICbQQxDS2g/7BFrDdzTKzDXoxrFMLSE9sMesc7A0QqYMJaAXkE1vBFw+pbQfpgjJk+mADOVwgEc2wsWQNdcRX00Iz+0EUecgeOGBbj+u0dBcIlu7lbWEsIkWaxhzZj0s6xS6Xw4CMvyFulKFGfGtJ9lCUdn/EJYljUYb7NhzDjuR+Nwun7oIk52EfBlnPQj4HT9kEXM6pFiy5jlZwtcf/8LcdujxzS1VcLS/qPZAyC4Mmb7WQJ3PJy8T50s8vevw/D6rnh0ej8Mv9mNXx88CZceiAed5UPrGGaqM3B5422YMub52QHHu6nztz98+PD8s1Qn9SgUWtpirNcSj669id5oLx8eqZcf2scwU32Byx/exZMx388OuO14GcL+RuIEzMHm0g9s8FO4wkuy8NtD/mhdvdFrrcufvAKuNnvK0NLmQ0WzCVgyFvlZnvE7rEmTy3WdrAnABpvLh+JHPZJvCNgGmyu5BVxt9pShpfEnpkxeocg4xa/sXOrktKoia0U8bEd16mBTlXDtlYwAJF0p3GadoiJNAS5Rwo0D1wkfRmUd64h2myRPtuFO7m4RcNaqM22/TQEucenMxEU0v4om3DhwqpfKC7hOGN6bcKtPXWBoabCt1okgddmNk3/ocTO48pL/fv9obFxk8DoU7bZx4KR4AceLudPWumUMM9UKOM3zjuqyGwsvovkq+fJgU3VMe4qq9nBchKmGHK9a5Y9VDDPVCDjt09zqshuz/tiPjwRyjSuvki/27qvhXTbWS5U64vQRcClLra0Mzqqsy27UnkttD6vQthiHex0mak9RwBFwaUuNbYxO4q3LbtT9g0/W5EyDmGAYm2lgqoBj1IZLWU7dwvCc8brsxvw/uf8h+UzNbCnOxFzq9d3Re9GY7y9r1EsdWU553/gShbrsxow/+uO/yeG3xIBc9TEMLaH9HEe0uSKmLrsxc1gkAo7WFilhmf+W3QVYddmNBZP34votVzEMLaH9HEa0vdyvLruxaGqLFiQsYZn9sv3VpXXZjbQCJnMXsczFzHXZjVkLEo7W+KW7CVpbTr5U7tr5uuzGzAUJfyeWs/n0vOwtyA1iGFpC+zmIWHaphrrsxox98HR4HfTi5JsVxTC0hParPGL5lUHqshu151KrjWFoCe1XcUSIhWjqshvpulRWdUSYdY/qshsJOFZpRLtR3izDmuzGzH2x/+jS5Z2zP1OVaq3RGlswuNVnN2ZdCH1Drpt0tkqdBksl1p+Cu09RTXZj5oXQV35cndvpPwtoWMRO8LjVZzdmX0Sj5hhoLtVOFeBWn92YfSG0Ao7utWUnAq5A2XOpCjiaS7VRBe03obrsxuyzRaiEs1SyuwB8U4Wa7MasNtyiAq5PdxM00xAzAi5fmWf8Xn2/Ovc3upugkdKMQeNWn91YuCAh3U1QU5MlGvgfXZfdmLnk6vNLgbibIMw9t+qyp/KUXX8ScDmiuVRWJmJua42AyxHdTZBZRyzqGhBwOaKbuzG7iFM6ogRcjgg4ZhFx+rAHAZcjupsgM42oNchGwOWI7ibITCJqD+kScDmiuwky7YgmEwgEXI7oboJML6LhbBUBl6Mqx+FmvXg2nBRts07hrVwBF2MHbwntV2hoNRNPJVyOCDhWGNH2vA8CLkcEHMuPWOIsIwIuRwQcy45Y8pw2Ai5HBBzLiFj+DEoCLkcEHBuPCHK6LgGXIwKOpc7PhTo5nIDLEQGXqD8BL0Ug4HJEwFVzpRUBlyMCrgLaGAGXKwKuCtwIuFydb+AqqU2lCLgcnV/ghpxVwRsBl6dzCVy6UCPgoPwIuAxl1aDguBFwuTpXwOW11hBFzDfEn5GAS6qoa4AkYrEh/owEXKSp/dDZR9QwxJ+RgGOao2weHEwfMp574LQH2Dw4mD5kPNfAGY3menAwfch4XoEznzrw4GD6kPE8Amc3T+XBwfQh43kDzn5O1IOD6UPG8wRcuQl4Dw6mDxlrC9zEvFTZyVAPDqYPGWsKXMa8e9mpUA8Opg8Zaw4c4GlsHhxMHzLWE7ggKSBPDw6mDxnrB1wVsAl5cDB9yFgf4IIsAUSL5cHB9CFjZcCd3g/Db3bjZ4Mn4dID8aCzfGgVIx+eTMbgefPhYPqQsSrgeq2Q69qb6Gl7+fBoaUu8/FArxhgsWfwUFmYEHJgltF9FwHXCbw8HP4Xr6lmvtS5/8gq4zIU7guwXNGtNYNy8OJg+ZKwIuMGmIEv9yxRwg82V3AJuCnBWzbOZ7ClDS3BD/BkrAq7XWhG/2lGdOthUJVx7JSPAhDL5Gsr54rMkJyoH3MmarEw7ot0myZNtuJO7W+WAc74XSM4EC5zqpfICrhOG9zK2T33fZK1p0wegKhXGEtqvmip1HDj14t0tXsydttanxSjsNOiKgIOxhParqg0nqWoPx0WYasjxqlX+FMfI4Mu800nAwVhC+znppUodcfr0gAMZ1CDgYCyh/Soah2uLcbjXYaL2FAWcNnAAIuBgLKH93Mw0MFXAMb02HIgIOBhLaL8q51Kv746eR2O+v6xN76XCiICDsYT2q83ZIhOW0H74I/qQkYDT9sMf0YeMBJy2H/6IPmREAhyJlBABR3IqAo7kVAQcyakIOJJTEXAkpyLgSE5FwJGcioAjORUBR3IqAo7kVAQcyakIOJJTVQ1ceuEbhIou4Mab8+9fx6e7os34K4/4J3lxwfSIFQM3eTo6MnVCCRzenEciWKhWC0KasRPGwTQiVgxceuEbdBq8DhVwaHMONpd+YDzZCt6MvdbyrtiTD7UiVgtc1iWFiNRrLf2LXCkFb0512blIhjejlAiqE7Fa4MYWvsGm3n8eqoTIc0bLU2HOOGjzWl8nYrXAZS4LgUpqH2HP2eH1FeaMg81w6b/0diMB5wFwv4omHOaMvX/6WvRrCLjp8gA43h4XjSLUGRk7bS0fzh64rIVvcCluw+HNyasrGQ5zRiGOmU7Ec91LZTFwiHP27qs14vFmPFlTI0tLW7PvpWYsfINMcccKbc72sH7CmpEXwQ9EO1MsZjQ94nmfaYiAQ5vzZC2Mx/HRZjxaM5gMcTGXeh3j/F+kCDi0OdXMljqIWDOyk+EM6vSIdLYIyakIOJJTEXAkpyLgSE5FwJGcioAjORUBR3IqAo7kVAQcyakIOJJTEXDa2gsWGes/vzr28tnq3E70cDu4k/PZn5uB+HT0q1DbFw/UV+XpuJn3LT6IgNOWpKAbLIy9rANcV9zQbjH+Vaiu8CgEjm0Pv9BDEXBmsgNuL1g4GP0q0tnqApsGnNrGUxFwZrIFbjHxq0h7je+nb6g28lMEnNL+jSCY/yp6/AWv+eZvi8KII3R8I2jcVuXTYn9DVIoLqW3SwO1/Fm29HTO2oGrSYCH6xV/8+Ii35S6/Eu93g8W3zeBCDNDZ6sXoq5horHGwogRfygbg/GO51XHT3yKOgJPaU/cNlow8jW4iLA7qdvDHZvw4CVximxRwtxKfzAXuWFoGDVEcdoPP+bOLB8Mco6KQ83ZnlGBxW35Gktnf8LeII+CEOAK/O2BvA4FON2iIcuStPLj8KF98xXgZdCfVaUhukwJutHUCuLEq9Ww1uHrA+s+ibxvRNiJJbMg3u6M8rx7wjYPGV+zjRlSha9TNWEXACSksVBssIoUXZvKJpGkviMcqusniS26TAm60dT5we0lqukGysIq9VGG6qDwFkPx/hHjWjeicbEl6IwKOxXAl9Ondv/M23Yg+CcLYsEi8TQq40da5wA3rw+Mmp6ebLOCGz/ZEDbqY8DxblR+K3z9uejsyQsCx4eGM9PFG1EC7M+x3SkiSwCW2meylyq0LgAti8Q+OAxcXfsMBu0zgEt/pmwg4Nnb8RJO+cfmPLzcKgEtuYwocb5ulgEtWjqPalvcl1H8C5TkBnLe9BgKOpY8fL4Dk6Gy/ALjUNubAJWHJA24h1a4k4OqlZBsuPpaqkxhhI9tMI+BS20y24eTWRVVqosGYBq6b6E8Me6mZwFGV6rWi0kT8imHqykaU6iOq9yeBk9ukgEtuLSz7G1m91LirKTsNSeBkP4INv0o8yQSOOg2eS43D7YsBNFVdioEvBZx4lhqH44c8tU16HE5sLbsbHEY5cJY5DnfxFYtM08AlhkUkrIs5wNGwiO/aG00uqAmB4OIz8SyeO1Al06LqLlw8SG6TMdMgzmBSndG5v0wCx7pqpkFulkYnOfA7rJozgKOBX++VmEuNHnbV8O0dXhKpN9RR/rkpXk9sk+408K0byqb/KAguvOpmABfNpcp50bGyqpvacJu/mQUcTW3VVvmnVFajaPJ+imjyvrZyDRwv2zS+cNvfAo6AK5Zz4HSKODoBs75yDpw6xbxYdIp5feUeOHkRTaHoIhoSSVsEHMmpCDiSUxFwJKci4EhORcCRnIqAIzkVAUdyKgKO5FQEHMmpCDiSU/0/c4bYtKY9ti4AAAAASUVORK5CYII=" /><!-- --></p>
+<p>For records spread evenly over a disc, the share grows with the
+square of the buffer. 6.9 % of the records lie within the default 10 km,
+close to the 6.25 % of the area that a 10 km circle covers in a 40 km
+disc (10<sup>2</sup>/40<sup>2</sup>); with 3,000 records the sampling
+error of that share is about 0.4 percentage points. At 30 km the share
+rises above the disc ratio (56 %) because the eastern edge of the disc
+lies within 30 km of Bratislava, 56 km from Vienna, and those records
+are flagged for the second capital. On real data the share depends on
+how the records are distributed around the capital, which the per-test
+tally of <code>tally_flags()</code> reports directly.</p>
+</div>
+<div id="land-and-sea" class="section level2">
+<h2>Land and sea</h2>
+<p><code>sea</code> flags records outside the land polygons of Natural
+Earth. The default layer is 1:10 million, an addition that includes
+small islands omitted at 1:110 million.
+<code>reference = &quot;CoordinateCleaner&quot;</code> selects 1:110 million,
+matching <code>cc_sea()</code>; <code>land_scale = 50</code> matches the
+layer of <code>clean_coordinates()</code>. An explicit
+<code>land_scale</code> selects 10, 50 or 110 with either reference. The
+test is a planar point-in-polygon test in longitude and latitude,
+through a grid index whose boundary cells are resolved exactly.</p>
+<p>The scale decides the result for records near the coast. The GBIF
+headquarters in Copenhagen are on land at 1:110 million and in the sea
+at 1:50 million:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">species =</span> <span class="st">&quot;a&quot;</span>, <span class="at">decimalLongitude =</span> <span class="fu">c</span>(<span class="fl">12.58</span>, <span class="fl">16.37</span>, <span class="sc">-</span><span class="dv">30</span>),</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>                <span class="at">decimalLatitude =</span> <span class="fu">c</span>(<span class="fl">55.67</span>, <span class="fl">48.21</span>, <span class="dv">40</span>))</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="fu">data.frame</span>(x[, <span class="dv">2</span><span class="sc">:</span><span class="dv">3</span>],</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>           <span class="at">sea_110 =</span> <span class="fu">flag_occurrences</span>(x, <span class="at">tests =</span> <span class="st">&quot;sea&quot;</span>)<span class="sc">$</span>flag_sea,</span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>           <span class="at">sea_50 =</span> <span class="fu">flag_occurrences</span>(x, <span class="at">tests =</span> <span class="st">&quot;sea&quot;</span>, <span class="at">land_scale =</span> <span class="dv">50</span>)<span class="sc">$</span>flag_sea)</span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a><span class="co">#&gt;   decimalLongitude decimalLatitude sea_110 sea_50</span></span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a><span class="co">#&gt; 1            12.58           55.67    TRUE   TRUE</span></span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a><span class="co">#&gt; 2            16.37           48.21   FALSE  FALSE</span></span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a><span class="co">#&gt; 3           -30.00           40.00    TRUE   TRUE</span></span></code></pre></div>
+<p>All three layers are bundled with the package. The reference-data
+article measures how many coastal records change between scales.</p>
+</div>
+<div id="habitat-at-sea-and-on-land" class="section level2">
+<h2>Habitat at sea and on land</h2>
+<p><code>sea</code> flags every record off the land, whales and corals
+included. <code>sea_nonmarine</code> flags only the records off the land
+whose genus does not live in the sea, and <code>land_marine</code> the
+records on land whose genus lives only in the sea. The habitats come
+from the Interim Register of Marine and Nonmarine Genera (IRMNG; Rees
+2026), and <code>reference_habitat()</code> lists the genera with the
+rule that classes them. Genera that IRMNG gives both habitats or no
+flags, such as gulls, seals or mangroves, are not tested. The genus is
+the first word of the <code>genus</code> column, so
+<code>occ_columns(genus = &quot;species&quot;)</code> reads it from a binomial,
+and a <code>kingdom</code> column, when present, tells apart genus names
+used in two kingdoms (<em>Asterias</em> is a starfish and a plant
+genus):</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">kingdom =</span> <span class="fu">c</span>(<span class="st">&quot;Plantae&quot;</span>, <span class="st">&quot;Animalia&quot;</span>, <span class="st">&quot;Animalia&quot;</span>, <span class="st">&quot;Animalia&quot;</span>),</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>                <span class="at">genus =</span> <span class="fu">c</span>(<span class="st">&quot;Quercus&quot;</span>, <span class="st">&quot;Asterias&quot;</span>, <span class="st">&quot;Asterias&quot;</span>, <span class="st">&quot;Larus&quot;</span>),</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>                <span class="at">decimalLongitude =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">30</span>, <span class="fl">16.37</span>, <span class="sc">-</span><span class="dv">30</span>, <span class="sc">-</span><span class="dv">30</span>), <span class="at">decimalLatitude =</span> <span class="fu">c</span>(<span class="dv">40</span>, <span class="fl">48.21</span>, <span class="dv">40</span>, <span class="dv">40</span>))</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">flag_occurrences</span>(x, <span class="at">tests =</span> <span class="fu">c</span>(<span class="st">&quot;sea&quot;</span>, <span class="st">&quot;sea_nonmarine&quot;</span>, <span class="st">&quot;land_marine&quot;</span>))</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>f[, <span class="fu">c</span>(<span class="st">&quot;genus&quot;</span>, <span class="st">&quot;flag_sea&quot;</span>, <span class="st">&quot;flag_sea_nonmarine&quot;</span>, <span class="st">&quot;flag_land_marine&quot;</span>)]</span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="co">#&gt;      genus flag_sea flag_sea_nonmarine flag_land_marine</span></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="co">#&gt; 1  Quercus     TRUE               TRUE            FALSE</span></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="co">#&gt; 2 Asterias    FALSE              FALSE             TRUE</span></span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a><span class="co">#&gt; 3 Asterias     TRUE              FALSE            FALSE</span></span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a><span class="co">#&gt; 4    Larus     TRUE              FALSE            FALSE</span></span></code></pre></div>
+<p>The oak in the Atlantic fails both <code>sea</code> and
+<code>sea_nonmarine</code>; the starfish in Vienna fails
+<code>land_marine</code>; the starfish and the gull in the Atlantic fail
+only <code>sea</code>. The land is the layer of <code>sea</code>, so
+<code>land_scale</code> moves coastal records here too, and
+<code>buffers = list(sea_nonmarine = m, land_marine = m)</code> leaves
+records within <code>m</code> metres of the coast untested. Fossils of a
+living marine genus lie on land as well, and <code>land_marine</code>
+flags them. A rule that includes <code>basis_fossil</code> excludes
+fossil specimens in any case; a study that keeps its fossils should
+leave <code>land_marine</code> out of the rule, or apply the rule to the
+fossil records separately.</p>
+</div>
+<div id="urban-areas" class="section level2">
+<h2>Urban areas</h2>
+<p><code>urban</code> flags records inside the Natural Earth 1:50
+million urban-area polygons. It runs whenever coordinates are present.
+Records in cities are often correct, so a rule can leave
+<code>urban</code> out; as a separate column it can remove garden and
+street-tree records of plants. <a href="https://ropensci.github.io/CoordinateCleaner/">CoordinateCleaner</a>’s
+<code>clean_coordinates()</code> leaves this test out by default:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">species =</span> <span class="st">&quot;a&quot;</span>, <span class="at">decimalLongitude =</span> <span class="fu">c</span>(<span class="fl">16.37</span>, <span class="fl">16.51</span>, <span class="fl">15.3</span>),</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>                <span class="at">decimalLatitude =</span> <span class="fu">c</span>(<span class="fl">48.21</span>, <span class="fl">48.25</span>, <span class="fl">47.5</span>))</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="fu">flag_occurrences</span>(x, <span class="at">tests =</span> <span class="fu">c</span>(<span class="st">&quot;urban&quot;</span>, <span class="st">&quot;capital&quot;</span>))[, <span class="fu">c</span>(<span class="st">&quot;decimalLongitude&quot;</span>, <span class="st">&quot;decimalLatitude&quot;</span>,</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>                                                     <span class="st">&quot;flag_urban&quot;</span>, <span class="st">&quot;flag_capital&quot;</span>)]</span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a><span class="co">#&gt;   decimalLongitude decimalLatitude flag_urban flag_capital</span></span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a><span class="co">#&gt; 1            16.37           48.21       TRUE         TRUE</span></span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a><span class="co">#&gt; 2            16.51           48.25       TRUE        FALSE</span></span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a><span class="co">#&gt; 3            15.30           47.50      FALSE        FALSE</span></span></code></pre></div>
+<p>The first point is central Vienna. The second is in the north-east of
+the city, 11 km from the gazetteer’s point for Vienna (16.365 E, 48.202
+N): still inside the urban polygon, but outside the capital buffer. The
+third is in rural Styria.</p>
+</div>
+<div id="country-codes" class="section level2">
+<h2>Country codes</h2>
+<p><code>country_mismatch</code> flags records whose coordinates fall
+outside the country named by their country code, using the Natural Earth
+1:50 million country polygons. The record’s code is compared with the
+polygon’s ISO alpha-2 code (as GBIF’s <code>countryCode</code> gives
+it), its ISO alpha-3 code (as <a href="https://ropensci.github.io/CoordinateCleaner/">CoordinateCleaner</a>
+expects), and Natural Earth’s own <code>ADM0_A3</code> code, which is
+filled where ISO has none. Matching is case-insensitive and ignores
+surrounding spaces:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">species =</span> <span class="st">&quot;a&quot;</span>, <span class="at">decimalLongitude =</span> <span class="fu">c</span>(<span class="fl">16.37</span>, <span class="fl">16.37</span>, <span class="fl">16.37</span>, <span class="fl">16.37</span>, <span class="fl">16.37</span>, <span class="sc">-</span><span class="dv">30</span>),</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>                <span class="at">decimalLatitude =</span> <span class="fu">c</span>(<span class="fl">48.21</span>, <span class="fl">48.21</span>, <span class="fl">48.21</span>, <span class="fl">48.21</span>, <span class="fl">48.21</span>, <span class="dv">40</span>),</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>                <span class="at">countryCode =</span> <span class="fu">c</span>(<span class="st">&quot;AT&quot;</span>, <span class="st">&quot;AUT&quot;</span>, <span class="st">&quot; at &quot;</span>, <span class="st">&quot;DE&quot;</span>, <span class="cn">NA</span>, <span class="st">&quot;PT&quot;</span>))</span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">flag_occurrences</span>(x, <span class="at">tests =</span> <span class="st">&quot;country_mismatch&quot;</span>)</span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a>f[, <span class="fu">c</span>(<span class="st">&quot;countryCode&quot;</span>, <span class="st">&quot;flag_country_mismatch&quot;</span>)]</span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a><span class="co">#&gt;   countryCode flag_country_mismatch</span></span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a><span class="co">#&gt; 1          AT                 FALSE</span></span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a><span class="co">#&gt; 2         AUT                 FALSE</span></span>
+<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a><span class="co">#&gt; 3         at                  FALSE</span></span>
+<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a><span class="co">#&gt; 4          DE                  TRUE</span></span>
+<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a><span class="co">#&gt; 5        &lt;NA&gt;                  TRUE</span></span>
+<span id="cb10-12"><a href="#cb10-12" tabindex="-1"></a><span class="co">#&gt; 6          PT                  TRUE</span></span></code></pre></div>
+<p>A record without a code is flagged, and so is a record at sea
+whatever its code, as in CoordinateCleaner. Both are often what a rule
+should remove, but in a table where many records lack a code the test
+flags all of them; the per-test tally shows how many before the test
+goes into a rule. The column is named through
+<code>occ_columns(country = ...)</code>.</p>
+</div>
+<div id="duplicates" class="section level2">
+<h2>Duplicates</h2>
+<p><code>duplicate</code> flags every record that has the same
+longitude, latitude and species as an earlier record in the input. The
+first occurrence is kept unflagged, so removing the flagged records
+leaves one record per distinct key:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">species =</span> <span class="fu">c</span>(<span class="st">&quot;a&quot;</span>, <span class="st">&quot;a&quot;</span>, <span class="st">&quot;a&quot;</span>, <span class="st">&quot;b&quot;</span>, <span class="st">&quot;a&quot;</span>),</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>                <span class="at">decimalLongitude =</span> <span class="fu">c</span>(<span class="fl">16.37</span>, <span class="fl">16.37</span>, <span class="fl">16.37</span>, <span class="fl">16.37</span>, <span class="fl">16.3701</span>),</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>                <span class="at">decimalLatitude =</span> <span class="fl">48.21</span>,</span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a>                <span class="at">eventDate =</span> <span class="fu">c</span>(<span class="st">&quot;2020-05-01&quot;</span>, <span class="st">&quot;2020-05-01&quot;</span>, <span class="st">&quot;2021-06-03&quot;</span>, <span class="st">&quot;2020-05-01&quot;</span>, <span class="st">&quot;2020-05-01&quot;</span>))</span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">flag_occurrences</span>(x, <span class="at">tests =</span> <span class="st">&quot;duplicate&quot;</span>)</span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a>f<span class="sc">$</span>flag_duplicate</span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a><span class="co">#&gt; [1] FALSE  TRUE  TRUE FALSE FALSE</span></span></code></pre></div>
+<p>Two arguments change what counts as the same record.
+<code>duplicate_by</code> adds columns that must also match, as <a href="https://ropensci.github.io/CoordinateCleaner/">CoordinateCleaner</a>’s
+<code>additions</code>, so repeat visits on different dates are kept
+apart. <code>duplicate_cell</code> bins coordinates to a grid of that
+size in degrees first, so records in the same cell count as
+duplicates:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">flag_occurrences</span>(x, <span class="at">tests =</span> <span class="st">&quot;duplicate&quot;</span>, <span class="at">duplicate_by =</span> <span class="st">&quot;eventDate&quot;</span>)<span class="sc">$</span>flag_duplicate</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a><span class="co">#&gt; [1] FALSE  TRUE FALSE FALSE FALSE</span></span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a><span class="fu">flag_occurrences</span>(x, <span class="at">tests =</span> <span class="st">&quot;duplicate&quot;</span>, <span class="at">duplicate_cell =</span> <span class="fl">0.01</span>)<span class="sc">$</span>flag_duplicate</span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a><span class="co">#&gt; [1] FALSE  TRUE  TRUE FALSE  TRUE</span></span></code></pre></div>
+<p>With <code>eventDate</code> as an addition only the second record is
+a duplicate. With a 0.01-degree cell the fifth record, about 7 m east of
+the others, joins them. The species column
+(<code>occ_columns(species = ...)</code>) can be a name or a taxon key;
+a key avoids treating two spellings of one name as different
+species.</p>
+</div>
+<div id="gbif-issue-flags" class="section level2">
+<h2>GBIF issue flags</h2>
+<p>GBIF attaches issue names to each record while processing it. Four
+tests group them: <code>issue_coordinate</code> for georeferencing
+problems, <code>issue_taxon</code> for taxon matching,
+<code>issue_date</code> for dates and <code>issue_rounded</code> for
+rounded coordinates. The <code>issue</code> column can be a string of
+names separated by <code>;</code> (or <code>,</code>, <code>|</code>,
+space) or a list column of character vectors; case does not matter:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">issue =</span> <span class="fu">c</span>(<span class="st">&quot;COORDINATE_ROUNDED;GEODETIC_DATUM_ASSUMED_WGS84&quot;</span>,</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a>                          <span class="st">&quot;TAXON_MATCH_FUZZY&quot;</span>, <span class="st">&quot;recorded_date_unlikely&quot;</span>, <span class="st">&quot;&quot;</span>, <span class="cn">NA</span>,</span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a>                          <span class="st">&quot;PRESUMED_SWAPPED_COORDINATE;COUNTRY_COORDINATE_MISMATCH&quot;</span>))</span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a>iss <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;issue_coordinate&quot;</span>, <span class="st">&quot;issue_taxon&quot;</span>, <span class="st">&quot;issue_date&quot;</span>, <span class="st">&quot;issue_rounded&quot;</span>)</span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">flag_occurrences</span>(x, <span class="at">tests =</span> iss)</span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a><span class="fu">cbind</span>(<span class="at">issue =</span> x<span class="sc">$</span>issue, f[<span class="fu">paste0</span>(<span class="st">&quot;flag_&quot;</span>, iss)])</span>
+<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a><span class="co">#&gt;                                                     issue flag_issue_coordinate</span></span>
+<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a><span class="co">#&gt; 1         COORDINATE_ROUNDED;GEODETIC_DATUM_ASSUMED_WGS84                 FALSE</span></span>
+<span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a><span class="co">#&gt; 2                                       TAXON_MATCH_FUZZY                 FALSE</span></span>
+<span id="cb13-10"><a href="#cb13-10" tabindex="-1"></a><span class="co">#&gt; 3                                  recorded_date_unlikely                 FALSE</span></span>
+<span id="cb13-11"><a href="#cb13-11" tabindex="-1"></a><span class="co">#&gt; 4                                                                         FALSE</span></span>
+<span id="cb13-12"><a href="#cb13-12" tabindex="-1"></a><span class="co">#&gt; 5                                                    &lt;NA&gt;                 FALSE</span></span>
+<span id="cb13-13"><a href="#cb13-13" tabindex="-1"></a><span class="co">#&gt; 6 PRESUMED_SWAPPED_COORDINATE;COUNTRY_COORDINATE_MISMATCH                  TRUE</span></span>
+<span id="cb13-14"><a href="#cb13-14" tabindex="-1"></a><span class="co">#&gt;   flag_issue_taxon flag_issue_date flag_issue_rounded</span></span>
+<span id="cb13-15"><a href="#cb13-15" tabindex="-1"></a><span class="co">#&gt; 1            FALSE           FALSE               TRUE</span></span>
+<span id="cb13-16"><a href="#cb13-16" tabindex="-1"></a><span class="co">#&gt; 2             TRUE           FALSE              FALSE</span></span>
+<span id="cb13-17"><a href="#cb13-17" tabindex="-1"></a><span class="co">#&gt; 3            FALSE            TRUE              FALSE</span></span>
+<span id="cb13-18"><a href="#cb13-18" tabindex="-1"></a><span class="co">#&gt; 4            FALSE           FALSE              FALSE</span></span>
+<span id="cb13-19"><a href="#cb13-19" tabindex="-1"></a><span class="co">#&gt; 5            FALSE           FALSE              FALSE</span></span>
+<span id="cb13-20"><a href="#cb13-20" tabindex="-1"></a><span class="co">#&gt; 6            FALSE           FALSE              FALSE</span></span></code></pre></div>
+<p>Each test flags a record if its GBIF <code>issue</code> field
+contains any of the names listed below.</p>
+<p><strong><code>issue_coordinate</code></strong></p>
+<ul>
+<li><code>COORDINATE_INVALID</code></li>
+<li><code>COORDINATE_OUT_OF_RANGE</code></li>
+<li><code>COORDINATE_REPROJECTION_FAILED</code></li>
+<li><code>COORDINATE_REPROJECTION_SUSPICIOUS</code></li>
+<li><code>COORDINATE_UNCERTAINTY_METERS_INVALID</code></li>
+<li><code>COORDINATE_PRECISION_INVALID</code></li>
+<li><code>GEODETIC_DATUM_INVALID</code></li>
+<li><code>CONTINENT_COORDINATE_MISMATCH</code></li>
+<li><code>COUNTRY_COORDINATE_MISMATCH</code></li>
+<li><code>PRESUMED_SWAPPED_COORDINATE</code></li>
+<li><code>PRESUMED_NEGATED_LONGITUDE</code></li>
+<li><code>PRESUMED_NEGATED_LATITUDE</code></li>
+<li><code>ZERO_COORDINATE</code></li>
+</ul>
+<p><strong><code>issue_taxon</code></strong></p>
+<ul>
+<li><code>TAXON_MATCH_FUZZY</code></li>
+<li><code>TAXON_MATCH_HIGHERRANK</code></li>
+<li><code>TAXON_MATCH_NONE</code></li>
+<li><code>TAXON_MATCH_AGGREGATE</code></li>
+</ul>
+<p><strong><code>issue_date</code></strong></p>
+<ul>
+<li><code>RECORDED_DATE_INVALID</code></li>
+<li><code>RECORDED_DATE_UNLIKELY</code></li>
+<li><code>RECORDED_DATE_MISMATCH</code></li>
+</ul>
+<p><strong><code>issue_rounded</code></strong></p>
+<ul>
+<li><code>COORDINATE_ROUNDED</code></li>
+</ul>
+<p><code>GEODETIC_DATUM_ASSUMED_WGS84</code> records GBIF’s assumption
+about the coordinate reference system. It is excluded from these
+groups.</p>
+<p>Rounding has its own test so it can be considered separately when
+choosing a cleaning rule. GBIF sets <code>COORDINATE_ROUNDED</code> when
+it rounds coordinates to five decimal places. To filter by the reported
+uncertainty in a record’s location, use
+<code>coordinateUncertaintyInMeters</code>.</p>
+</div>
+<div id="basis-of-record-and-establishment-means" class="section level2">
+<h2>Basis of record and establishment means</h2>
+<p>Four tests read two Darwin Core fields. <code>basis_fossil</code> and
+<code>basis_living</code> flag fossil and living specimens
+(<code>basisOfRecord</code> of <code>FOSSIL_SPECIMEN</code> or
+<code>LIVING_SPECIMEN</code>), which are usually not evidence of a wild
+population at the recorded place. <code>establishment_introduced</code>
+flags <code>establishmentMeans</code> of introduced, naturalised or
+invasive, and <code>establishment_managed</code> flags managed or
+cultivated individuals:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">basisOfRecord =</span> <span class="fu">c</span>(<span class="st">&quot;HUMAN_OBSERVATION&quot;</span>, <span class="st">&quot;LIVING_SPECIMEN&quot;</span>, <span class="st">&quot;FOSSIL_SPECIMEN&quot;</span>, <span class="st">&quot;PRESERVED_SPECIMEN&quot;</span>),</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>                <span class="at">establishmentMeans =</span> <span class="fu">c</span>(<span class="cn">NA</span>, <span class="st">&quot;MANAGED&quot;</span>, <span class="st">&quot;NATIVE&quot;</span>, <span class="st">&quot;Naturalised&quot;</span>))</span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">flag_occurrences</span>(x, <span class="at">tests =</span> <span class="fu">c</span>(<span class="st">&quot;basis_fossil&quot;</span>, <span class="st">&quot;basis_living&quot;</span>, <span class="st">&quot;establishment_introduced&quot;</span>,</span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a>                                   <span class="st">&quot;establishment_managed&quot;</span>))</span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a>f[, <span class="sc">-</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>)]</span>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a><span class="co">#&gt;   flag_basis_fossil flag_basis_living flag_establishment_introduced</span></span>
+<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a><span class="co">#&gt; 1             FALSE             FALSE                         FALSE</span></span>
+<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a><span class="co">#&gt; 2             FALSE              TRUE                         FALSE</span></span>
+<span id="cb14-9"><a href="#cb14-9" tabindex="-1"></a><span class="co">#&gt; 3              TRUE             FALSE                         FALSE</span></span>
+<span id="cb14-10"><a href="#cb14-10" tabindex="-1"></a><span class="co">#&gt; 4             FALSE             FALSE                          TRUE</span></span>
+<span id="cb14-11"><a href="#cb14-11" tabindex="-1"></a><span class="co">#&gt;   flag_establishment_managed</span></span>
+<span id="cb14-12"><a href="#cb14-12" tabindex="-1"></a><span class="co">#&gt; 1                      FALSE</span></span>
+<span id="cb14-13"><a href="#cb14-13" tabindex="-1"></a><span class="co">#&gt; 2                       TRUE</span></span>
+<span id="cb14-14"><a href="#cb14-14" tabindex="-1"></a><span class="co">#&gt; 3                      FALSE</span></span>
+<span id="cb14-15"><a href="#cb14-15" tabindex="-1"></a><span class="co">#&gt; 4                      FALSE</span></span></code></pre></div>
+<p>Whether introduced records should be removed depends entirely on the
+question: a native-range model drops them, an invasion study keeps only
+them. The flag is there so the choice is made in the rule.</p>
+</div>
+<div id="choosing-columns" class="section level2">
+<h2>Choosing columns</h2>
+<p>Use <code>occ_columns()</code> to map your column names to the fields
+a test needs. Here, <code>X</code> and <code>Y</code> hold longitude and
+latitude, and <code>taxon</code> holds the species:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">taxon =</span> <span class="st">&quot;a&quot;</span>, <span class="at">X =</span> <span class="fl">16.37</span>, <span class="at">Y =</span> <span class="fl">48.21</span>)</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a></span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a><span class="fu">flag_occurrences</span>(</span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a>  x,</span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a>  <span class="at">tests =</span> <span class="fu">c</span>(<span class="st">&quot;capital&quot;</span>, <span class="st">&quot;duplicate&quot;</span>),</span>
+<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a>  <span class="at">columns =</span> <span class="fu">occ_columns</span>(<span class="at">lon =</span> <span class="st">&quot;X&quot;</span>, <span class="at">lat =</span> <span class="st">&quot;Y&quot;</span>, <span class="at">species =</span> <span class="st">&quot;taxon&quot;</span>)</span>
+<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a>)<span class="sc">$</span>flags</span>
+<span id="cb15-8"><a href="#cb15-8" tabindex="-1"></a><span class="co">#&gt; [1] 8</span></span></code></pre></div>
+<p>By default, <code>occ_columns()</code> uses Darwin Core names such as
+<code>decimalLongitude</code>, <code>decimalLatitude</code>, and
+<code>species</code>. It looks for an exact match first, then tries a
+case-insensitive match.</p>
+<p>The <code>needs</code> column of <code>flag_tests()</code> lists the
+fields each test requires. An explicitly requested test raises an error
+if a required column is missing. When <code>tests</code> is omitted, the
+package selects the tests supported by the available columns.</p>
+</div>
+<div id="all-tests-and-the-flag-word" class="section level2">
+<h2>All tests and the flag word</h2>
+<p><code>flag_tests()</code> lists every test: its definition with its
+default buffer, the fields it needs, and its <a href="https://ropensci.github.io/CoordinateCleaner/">CoordinateCleaner</a>
+counterpart in the <code>equivalent</code> column. The table also has a
+<code>source</code> column, left out here, and a <code>bit</code>
+column, explained below:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a>catalogue <span class="ot">&lt;-</span> <span class="fu">flag_tests</span>()[, <span class="fu">c</span>(<span class="st">&quot;bit&quot;</span>, <span class="st">&quot;test&quot;</span>, <span class="st">&quot;definition&quot;</span>, <span class="st">&quot;needs&quot;</span>, <span class="st">&quot;equivalent&quot;</span>)]</span></code></pre></div>
+<table>
+<colgroup>
+<col width="2%" />
+<col width="17%" />
+<col width="50%" />
+<col width="22%" />
+<col width="7%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="right">bit</th>
+<th align="left">test</th>
+<th align="left">definition</th>
+<th align="left">needs</th>
+<th align="left">equivalent</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">0</td>
+<td align="left">invalid</td>
+<td align="left">coordinate missing, not numeric or outside [-180, 180]
+x [-90, 90]</td>
+<td align="left">lon,lat</td>
+<td align="left">cc_val</td>
+</tr>
+<tr class="even">
+<td align="right">1</td>
+<td align="left">zero</td>
+<td align="left">longitude or latitude exactly zero, or within 0.5
+degrees of (0, 0)</td>
+<td align="left">lon,lat</td>
+<td align="left">cc_zero</td>
+</tr>
+<tr class="odd">
+<td align="right">2</td>
+<td align="left">equal</td>
+<td align="left">absolute longitude equal to absolute latitude</td>
+<td align="left">lon,lat</td>
+<td align="left">cc_equ</td>
+</tr>
+<tr class="even">
+<td align="right">3</td>
+<td align="left">capital</td>
+<td align="left">within 10 km of a country capital</td>
+<td align="left">lon,lat</td>
+<td align="left">cc_cap</td>
+</tr>
+<tr class="odd">
+<td align="right">4</td>
+<td align="left">centroid</td>
+<td align="left">within 1 km of a country or province centroid</td>
+<td align="left">lon,lat</td>
+<td align="left">cc_cen</td>
+</tr>
+<tr class="even">
+<td align="right">5</td>
+<td align="left">institution</td>
+<td align="left">within 100 m of a biodiversity institution</td>
+<td align="left">lon,lat</td>
+<td align="left">cc_inst</td>
+</tr>
+<tr class="odd">
+<td align="right">6</td>
+<td align="left">gbif_headquarters</td>
+<td align="left">within 1 km of the GBIF headquarters (12.58 E, 55.67
+N)</td>
+<td align="left">lon,lat</td>
+<td align="left">cc_gbif</td>
+</tr>
+<tr class="even">
+<td align="right">7</td>
+<td align="left">sea</td>
+<td align="left">outside the land polygons</td>
+<td align="left">lon,lat</td>
+<td align="left">cc_sea</td>
+</tr>
+<tr class="odd">
+<td align="right">8</td>
+<td align="left">urban</td>
+<td align="left">inside an urban-area polygon</td>
+<td align="left">lon,lat</td>
+<td align="left">cc_urb</td>
+</tr>
+<tr class="even">
+<td align="right">9</td>
+<td align="left">country_mismatch</td>
+<td align="left">coordinates fall outside the country given by the
+record’s country code</td>
+<td align="left">lon,lat,country</td>
+<td align="left">cc_coun</td>
+</tr>
+<tr class="odd">
+<td align="right">10</td>
+<td align="left">duplicate</td>
+<td align="left">same coordinates and species as an earlier record</td>
+<td align="left">lon,lat,species</td>
+<td align="left">cc_dupl</td>
+</tr>
+<tr class="even">
+<td align="right">11</td>
+<td align="left">issue_coordinate</td>
+<td align="left">a GBIF georeferencing issue is present</td>
+<td align="left">issue</td>
+<td align="left"></td>
+</tr>
+<tr class="odd">
+<td align="right">12</td>
+<td align="left">issue_taxon</td>
+<td align="left">GBIF matched the taxon fuzzily or to a higher rank</td>
+<td align="left">issue</td>
+<td align="left"></td>
+</tr>
+<tr class="even">
+<td align="right">13</td>
+<td align="left">issue_date</td>
+<td align="left">GBIF found the recorded date invalid or unlikely</td>
+<td align="left">issue</td>
+<td align="left"></td>
+</tr>
+<tr class="odd">
+<td align="right">14</td>
+<td align="left">issue_rounded</td>
+<td align="left">GBIF rounded the coordinates (COORDINATE_ROUNDED)</td>
+<td align="left">issue</td>
+<td align="left"></td>
+</tr>
+<tr class="even">
+<td align="right">15</td>
+<td align="left">basis_fossil</td>
+<td align="left">basis of record is a fossil specimen</td>
+<td align="left">basis</td>
+<td align="left"></td>
+</tr>
+<tr class="odd">
+<td align="right">16</td>
+<td align="left">basis_living</td>
+<td align="left">basis of record is a living specimen</td>
+<td align="left">basis</td>
+<td align="left"></td>
+</tr>
+<tr class="even">
+<td align="right">17</td>
+<td align="left">establishment_introduced</td>
+<td align="left">establishment means is introduced, naturalised or
+invasive</td>
+<td align="left">establishment</td>
+<td align="left"></td>
+</tr>
+<tr class="odd">
+<td align="right">18</td>
+<td align="left">establishment_managed</td>
+<td align="left">establishment means is managed or cultivated</td>
+<td align="left">establishment</td>
+<td align="left"></td>
+</tr>
+<tr class="even">
+<td align="right">19</td>
+<td align="left">age_equal</td>
+<td align="left">minimum age equal to or greater than the maximum
+age</td>
+<td align="left">min_age,max_age</td>
+<td align="left">cf_equal</td>
+</tr>
+<tr class="odd">
+<td align="right">20</td>
+<td align="left">outlier</td>
+<td align="left">geographic outlier among the records of its
+species</td>
+<td align="left">lon,lat,species</td>
+<td align="left">cc_outl</td>
+</tr>
+<tr class="even">
+<td align="right">21</td>
+<td align="left">age_outlier</td>
+<td align="left">age outlier among the records of its taxon</td>
+<td align="left">min_age,max_age,species</td>
+<td align="left">cf_age</td>
+</tr>
+<tr class="odd">
+<td align="right">22</td>
+<td align="left">spatiotemporal_outlier</td>
+<td align="left">outlier in space and time among the records of its
+taxon</td>
+<td align="left">lon,lat,min_age,max_age,species</td>
+<td align="left">cf_outl</td>
+</tr>
+<tr class="even">
+<td align="right">23</td>
+<td align="left">age_range_outlier</td>
+<td align="left">age range wider than that of the other records of its
+taxon</td>
+<td align="left">min_age,max_age,species</td>
+<td align="left">cf_range</td>
+</tr>
+<tr class="odd">
+<td align="right">24</td>
+<td align="left">dataset_ddmm</td>
+<td align="left">in a dataset with a degree-minute to decimal conversion
+error</td>
+<td align="left">lon,lat,dataset</td>
+<td align="left">cd_ddmm</td>
+</tr>
+<tr class="even">
+<td align="right">25</td>
+<td align="left">dataset_rounded</td>
+<td align="left">in a dataset whose coordinates lie on a regular
+grid</td>
+<td align="left">lon,lat,dataset</td>
+<td align="left">cd_round</td>
+</tr>
+<tr class="odd">
+<td align="right">26</td>
+<td align="left">range</td>
+<td align="left">outside the range polygons of its species</td>
+<td align="left">lon,lat,species</td>
+<td align="left">cc_iucn</td>
+</tr>
+<tr class="even">
+<td align="right">27</td>
+<td align="left">aohi</td>
+<td align="left">within 10 km of an Artificial Hotspot Occurrence
+Inventory point</td>
+<td align="left">lon,lat</td>
+<td align="left">cc_aohi</td>
+</tr>
+<tr class="odd">
+<td align="right">28</td>
+<td align="left">sea_nonmarine</td>
+<td align="left">outside the land polygons, and the genus does not live
+in the sea</td>
+<td align="left">lon,lat,genus</td>
+<td align="left"></td>
+</tr>
+<tr class="even">
+<td align="right">29</td>
+<td align="left">land_marine</td>
+<td align="left">inside the land polygons, and the genus lives only in
+the sea</td>
+<td align="left">lon,lat,genus</td>
+<td align="left"></td>
+</tr>
+</tbody>
+</table>
+<p>Tests with an entry in the <code>equivalent</code> column follow <a href="https://ropensci.github.io/CoordinateCleaner/">CoordinateCleaner</a>’s
+record tests and default buffers. Differences are documented in <a href="coordinatecleaner.html">Compatibility with CoordinateCleaner</a>.
+The remaining tests use GBIF’s <code>issue</code>,
+<code>basisOfRecord</code> and <code>establishmentMeans</code> fields,
+or compare the land polygons with the habitat of the record’s genus
+(<code>sea_nonmarine</code>, <code>land_marine</code>).</p>
+<p>Every test owns one bit of an integer, the <code>bit</code> column. A
+record’s flag word is the sum of <code>2^bit</code> over the tests it
+fails, so a word of 10 (<code>2^1 + 2^3</code>) means <code>zero</code>
+and <code>capital</code>. <code>flag_mask()</code> turns a set of tests
+into such a word and <code>has_flag()</code> asks whether a word carries
+any test of a set:</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a><span class="fu">flag_mask</span>(<span class="fu">c</span>(<span class="st">&quot;zero&quot;</span>, <span class="st">&quot;capital&quot;</span>))</span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a><span class="co">#&gt; [1] 10</span></span>
+<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a><span class="fu">has_flag</span>(<span class="fu">c</span>(<span class="dv">0</span><span class="dt">L</span>, <span class="dv">2</span><span class="dt">L</span>, <span class="dv">8</span><span class="dt">L</span>, <span class="dv">10</span><span class="dt">L</span>, <span class="dv">16</span><span class="dt">L</span>), <span class="fu">c</span>(<span class="st">&quot;zero&quot;</span>, <span class="st">&quot;capital&quot;</span>))</span>
+<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a><span class="co">#&gt; [1] FALSE  TRUE  TRUE  TRUE FALSE</span></span></code></pre></div>
+<p>The layout carries a version number,
+<code>attr(flag_tests(), &quot;layout_version&quot;)</code>. A change to it (a new
+bit, a redefined test) increases the version, and flags written to disk
+record the version they were made with, so a stored flag word is never
+read against the wrong layout.</p>
+<p>Without <code>tests</code>, <code>flag_occurrences()</code> runs
+every test whose columns are in the data, and <code>range</code> when
+range polygons are given. <code>tests</code> names a subset instead.
+<code>test_plan()</code> lists, for a table, which tests would run and
+the missing input of each other test:</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">species =</span> <span class="st">&quot;a&quot;</span>, <span class="at">decimalLongitude =</span> <span class="fl">16.37</span>, <span class="at">decimalLatitude =</span> <span class="fl">48.21</span>)</span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">test_plan</span>(x)</span>
+<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a>p<span class="sc">$</span>test[p<span class="sc">$</span>run]</span>
+<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a><span class="co">#&gt;  [1] &quot;invalid&quot;           &quot;zero&quot;              &quot;equal&quot;            </span></span>
+<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a><span class="co">#&gt;  [4] &quot;capital&quot;           &quot;centroid&quot;          &quot;institution&quot;      </span></span>
+<span id="cb18-6"><a href="#cb18-6" tabindex="-1"></a><span class="co">#&gt;  [7] &quot;gbif_headquarters&quot; &quot;sea&quot;               &quot;urban&quot;            </span></span>
+<span id="cb18-7"><a href="#cb18-7" tabindex="-1"></a><span class="co">#&gt; [10] &quot;duplicate&quot;         &quot;outlier&quot;           &quot;aohi&quot;</span></span></code></pre></div>
+</div>
+<div id="references" class="section level2">
+<h2>References</h2>
+<p>Rees T (compiler) (2026). The Interim Register of Marine and
+Nonmarine Genera. Available from <a href="https://www.irmng.org" class="uri">https://www.irmng.org</a> at VLIZ. Darwin Core archive of
+2026-10-06, CC BY 4.0.</p>
+<p>Zizka A, Silvestro D, Andermann T, Azevedo J, Duarte Ritter C, Edler
+D, Farooq H, Herdean A, Ariza M, Scharn R, Svanteson S, Wengström N,
+Zizka V, Antonelli A (2019). CoordinateCleaner: standardized cleaning of
+occurrence records from biological collection databases. <em>Methods in
+Ecology and Evolution</em> 10:744-751. <a href="https://doi.org/10.1111/2041-210X.13152">doi:10.1111/2041-210X.13152</a></p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

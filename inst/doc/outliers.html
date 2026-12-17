@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Outliers and dataset tests</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Outliers and dataset tests</h1>
+
+
+
+<p>Six tests compare records within a species or dataset rather than
+against external reference data. These include <code>outlier</code>,
+which identifies geographic outliers within a species; three fossil
+outlier tests; and <code>dataset_ddmm</code> and
+<code>dataset_rounded</code>, which detect coordinate conversion and
+gridding errors across a dataset. They correspond to CoordinateCleaner’s
+<code>cc_outl()</code>, <code>cf_age()</code>, <code>cf_outl()</code>,
+<code>cf_range()</code>, <code>cd_ddmm()</code>, and
+<code>cd_round()</code>.</p>
+<p>Unlike record-level tests, these tests need all records in a group
+before they can evaluate any of them. They therefore run in a separate
+pass over the input, before the record-level tests.</p>
+<p>This article demonstrates the geographic and dataset tests using
+simulated alpine plant records. It also introduces the
+artificial-hotspot test <code>aohi</code> and explains how the group
+pass handles streamed input. The fossil tests are covered in <a href="fossils.html">Cleaning fossil records</a>, and installation
+instructions are available in <a href="OccurrenceCleaner.html">Get
+started</a>.</p>
+<div id="example-data" class="section level2">
+<h2>Example data</h2>
+<p>The table contains 961 records of four alpine plant species from the
+Eastern Alps, distributed across three datasets. <em>Salix retusa</em>
+is represented by only six records. Four herbarium records far outside
+their species’ ranges (New York, Sydney, Paris and Moscow) are added,
+plus one <em>Pinus mugo</em> record within its range as a control. A
+column <code>truth</code> labels each record.</p>
+<p>Two datasets of 300 records each are also added, to test for
+systematic coordinate errors. In the first, coordinates were incorrectly
+converted from degrees and minutes to decimal degrees, leaving no
+fractional part above .59. In the second, coordinates fall on the
+centres of a quarter-degree grid.</p>
+<details>
+<summary>
+Simulation code
+</summary>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(OccurrenceCleaner)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">11</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>sp <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">species =</span> <span class="fu">c</span>(<span class="st">&quot;Erica carnea&quot;</span>, <span class="st">&quot;Gentiana verna&quot;</span>, <span class="st">&quot;Pinus mugo&quot;</span>, <span class="st">&quot;Salix retusa&quot;</span>),</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>                 <span class="at">lon =</span> <span class="fu">c</span>(<span class="dv">12</span>, <span class="dv">10</span>, <span class="dv">14</span>, <span class="dv">11</span>), <span class="at">lat =</span> <span class="fu">c</span>(<span class="dv">47</span>, <span class="fl">46.5</span>, <span class="fl">47.5</span>, <span class="fl">46.8</span>), <span class="at">sd =</span> <span class="fu">c</span>(<span class="fl">1.5</span>, <span class="dv">2</span>, <span class="dv">1</span>, <span class="fl">1.2</span>),</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>                 <span class="at">n =</span> <span class="fu">c</span>(<span class="dv">400</span>, <span class="dv">250</span>, <span class="dv">300</span>, <span class="dv">6</span>))</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(<span class="fu">seq_len</span>(<span class="fu">nrow</span>(sp)), <span class="cf">function</span>(i)</span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">species =</span> sp<span class="sc">$</span>species[i], <span class="at">decimalLongitude =</span> <span class="fu">round</span>(<span class="fu">rnorm</span>(sp<span class="sc">$</span>n[i], sp<span class="sc">$</span>lon[i], sp<span class="sc">$</span>sd[i]), <span class="dv">5</span>),</span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a>             <span class="at">decimalLatitude =</span> <span class="fu">round</span>(<span class="fu">rnorm</span>(sp<span class="sc">$</span>n[i], sp<span class="sc">$</span>lat[i], sp<span class="sc">$</span>sd[i] <span class="sc">/</span> <span class="dv">2</span>), <span class="dv">5</span>))))</span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a>x<span class="sc">$</span>datasetKey <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;survey-a&quot;</span>, <span class="st">&quot;survey-b&quot;</span>, <span class="st">&quot;herbarium&quot;</span>), <span class="fu">nrow</span>(x), <span class="cn">TRUE</span>)</span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a>x<span class="sc">$</span>truth <span class="ot">&lt;-</span> <span class="st">&quot;clean&quot;</span></span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>far <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">species =</span> <span class="fu">c</span>(<span class="st">&quot;Erica carnea&quot;</span>, <span class="st">&quot;Erica carnea&quot;</span>, <span class="st">&quot;Gentiana verna&quot;</span>, <span class="st">&quot;Pinus mugo&quot;</span>, <span class="st">&quot;Pinus mugo&quot;</span>),</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>                  <span class="at">decimalLongitude =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">74.0</span>, <span class="fl">151.2</span>, <span class="fl">2.35</span>, <span class="fl">12.1</span>, <span class="fl">37.6</span>), <span class="at">decimalLatitude =</span> <span class="fu">c</span>(<span class="fl">40.7</span>, <span class="sc">-</span><span class="fl">33.9</span>, <span class="fl">48.86</span>, <span class="fl">47.3</span>, <span class="fl">55.8</span>),</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>                  <span class="at">datasetKey =</span> <span class="st">&quot;herbarium&quot;</span>, <span class="at">truth =</span> <span class="fu">c</span>(<span class="st">&quot;far&quot;</span>, <span class="st">&quot;far&quot;</span>, <span class="st">&quot;far&quot;</span>, <span class="st">&quot;clean&quot;</span>, <span class="st">&quot;far&quot;</span>))</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>ddmm <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">species =</span> <span class="fu">sample</span>(sp<span class="sc">$</span>species[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>], <span class="dv">300</span>, <span class="cn">TRUE</span>),</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>                   <span class="at">decimalLongitude =</span> <span class="fu">floor</span>(<span class="fu">runif</span>(<span class="dv">300</span>, <span class="dv">8</span>, <span class="dv">16</span>)) <span class="sc">+</span> <span class="fu">sample</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">59</span>, <span class="dv">300</span>, <span class="cn">TRUE</span>) <span class="sc">/</span> <span class="dv">100</span>,</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>                   <span class="at">decimalLatitude =</span> <span class="fu">floor</span>(<span class="fu">runif</span>(<span class="dv">300</span>, <span class="dv">45</span>, <span class="dv">48</span>)) <span class="sc">+</span> <span class="fu">sample</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">59</span>, <span class="dv">300</span>, <span class="cn">TRUE</span>) <span class="sc">/</span> <span class="dv">100</span>,</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>                   <span class="at">datasetKey =</span> <span class="st">&quot;atlas-ddmm&quot;</span>, <span class="at">truth =</span> <span class="st">&quot;ddmm&quot;</span>)</span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>grid <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">species =</span> <span class="fu">sample</span>(sp<span class="sc">$</span>species[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>], <span class="dv">300</span>, <span class="cn">TRUE</span>),</span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>                   <span class="at">decimalLongitude =</span> <span class="fu">round</span>(<span class="fu">runif</span>(<span class="dv">300</span>, <span class="dv">8</span>, <span class="dv">16</span>) <span class="sc">*</span> <span class="dv">4</span>) <span class="sc">/</span> <span class="dv">4</span> <span class="sc">+</span> <span class="fl">0.125</span>,</span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a>                   <span class="at">decimalLatitude =</span> <span class="fu">round</span>(<span class="fu">runif</span>(<span class="dv">300</span>, <span class="dv">45</span>, <span class="dv">48</span>) <span class="sc">*</span> <span class="dv">4</span>) <span class="sc">/</span> <span class="dv">4</span> <span class="sc">+</span> <span class="fl">0.125</span>,</span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a>                   <span class="at">datasetKey =</span> <span class="st">&quot;atlas-grid&quot;</span>, <span class="at">truth =</span> <span class="st">&quot;grid&quot;</span>)</span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">rbind</span>(x, far, ddmm, grid)</span></code></pre></div>
+</details>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">head</span>(x, <span class="dv">3</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="co">#&gt;        species decimalLongitude decimalLatitude datasetKey truth</span></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="co">#&gt; 1 Erica carnea         11.11345        48.00728   survey-b clean</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co">#&gt; 2 Erica carnea         12.03989        46.22010   survey-a clean</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co">#&gt; 3 Erica carnea          9.72517        47.88716   survey-a clean</span></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="fu">table</span>(x<span class="sc">$</span>datasetKey, x<span class="sc">$</span>truth)</span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co">#&gt;             </span></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="co">#&gt;              clean ddmm far grid</span></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="co">#&gt;   atlas-ddmm     0  300   0    0</span></span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co">#&gt;   atlas-grid     0    0   0  300</span></span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="co">#&gt;   herbarium    302    0   4    0</span></span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a><span class="co">#&gt;   survey-a     326    0   0    0</span></span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a><span class="co">#&gt;   survey-b     329    0   0    0</span></span></code></pre></div>
+</div>
+<div id="geographic-outliers" class="section level2">
+<h2>Geographic outliers</h2>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">flag_occurrences</span>(x, <span class="at">tests =</span> <span class="fu">c</span>(<span class="st">&quot;invalid&quot;</span>, <span class="st">&quot;outlier&quot;</span>))</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">table</span>(<span class="at">truth =</span> f<span class="sc">$</span>truth, <span class="at">outlier =</span> f<span class="sc">$</span>flag_outlier)</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co">#&gt;        outlier</span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co">#&gt; truth   FALSE TRUE</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">#&gt;   clean   957    0</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="co">#&gt;   ddmm    300    0</span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co">#&gt;   far       1    3</span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="co">#&gt;   grid    300    0</span></span></code></pre></div>
+<p>Three of the four distant records are flagged, while no clean records
+are flagged. For each species, the test calculates every record’s mean
+distance to all other records of that species. The threshold is the 75th
+percentile of these mean distances (Q75) plus five times their
+interquartile range (IQR, the spread between the 25th and 75th
+percentiles); a record whose mean distance exceeds it is flagged,
+following <a href="https://ropensci.github.io/CoordinateCleaner/">CoordinateCleaner</a>’s
+default.</p>
+<p>The <em>Gentiana verna</em> record in Paris is not flagged. The
+simulated <em>Gentiana</em> records span about 2 degrees of longitude
+around 10° E, so the Paris record, at 2.4° E, does not increase the mean
+distance enough to exceed the threshold. <em>Salix retusa</em> is not
+tested because its six distinct locations fall below the default
+<code>min_occs = 7</code>.</p>
+<p>The threshold and distance statistic can be changed through
+<code>settings</code>. With <code>method = &quot;mad&quot;</code>, the threshold
+is the median of the mean distances plus five times their median
+absolute deviation (MAD, the median of the distances from that median).
+With <code>method = &quot;distance&quot;</code>, a record is flagged if its
+nearest other record of the same species is more than <code>tdi</code>
+kilometres away (1000 km by default):</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="fu">c</span>(<span class="st">&quot;quantile&quot;</span>, <span class="st">&quot;mad&quot;</span>, <span class="st">&quot;distance&quot;</span>), <span class="cf">function</span>(meth)</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>  <span class="fu">tapply</span>(<span class="fu">flag_occurrences</span>(x, <span class="at">tests =</span> <span class="st">&quot;outlier&quot;</span>, <span class="at">settings =</span> <span class="fu">list</span>(<span class="at">outlier =</span> <span class="fu">list</span>(<span class="at">method =</span> meth)))<span class="sc">$</span>flag_outlier,</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>         x<span class="sc">$</span>truth, sum))</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(m)</span></code></pre></div>
+<table>
+<thead>
+<tr class="header">
+<th align="left"></th>
+<th align="right">quantile</th>
+<th align="right">mad</th>
+<th align="right">distance</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">clean</td>
+<td align="right">0</td>
+<td align="right">3</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">ddmm</td>
+<td align="right">0</td>
+<td align="right">9</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="left">far</td>
+<td align="right">3</td>
+<td align="right">4</td>
+<td align="right">3</td>
+</tr>
+<tr class="even">
+<td align="left">grid</td>
+<td align="right">0</td>
+<td align="right">3</td>
+<td align="right">0</td>
+</tr>
+</tbody>
+</table>
+<p>The MAD threshold is the stricter one here: it catches all four far
+records but also 15 records inside the species’ areas, most of them in
+the converted atlas, whose coordinates are shifted towards the
+south-west of each degree square. The distance method flags the same
+three far records as the quantile threshold; the Paris record is within
+1000 km of <em>Gentiana</em> records in the Alps. The map shows the
+default result:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">plot</span>(f, <span class="at">type =</span> <span class="st">&quot;map&quot;</span>, <span class="at">rules =</span> <span class="fu">list</span>(<span class="at">outlier =</span> <span class="st">&quot;outlier&quot;</span>))</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+<p>CoordinateCleaner’s sampling correction leaves outliers unflagged in
+countries with few records, where an isolated record is more likely a
+real but poorly documented population than an error. It works in three
+steps:</p>
+<ol style="list-style-type: decimal">
+<li><p>A table of record counts per country is passed as
+<code>gazetteers = list(sampling = ...)</code>.</p></li>
+<li><p>Each country’s record density is compared with the densities of
+all countries in the table. The quantile <code>sampling_thresh</code> of
+these densities is the threshold.</p></li>
+<li><p>An outlier keeps its flag only when its country’s density lies
+above the threshold; in the other countries the flag is lifted.</p></li>
+</ol>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>counts <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">country =</span> <span class="fu">c</span>(<span class="st">&quot;US&quot;</span>, <span class="st">&quot;AU&quot;</span>, <span class="st">&quot;FR&quot;</span>, <span class="st">&quot;RU&quot;</span>, <span class="st">&quot;AT&quot;</span>, <span class="st">&quot;DE&quot;</span>, <span class="st">&quot;IT&quot;</span>, <span class="st">&quot;CH&quot;</span>, <span class="st">&quot;SI&quot;</span>),</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>                     <span class="at">records =</span> <span class="fu">c</span>(<span class="fl">4e8</span>, <span class="fl">1.2e8</span>, <span class="fl">1e8</span>, <span class="fl">6e6</span>, <span class="fl">2.5e7</span>, <span class="fl">1.8e8</span>, <span class="fl">5e7</span>, <span class="fl">4e7</span>, <span class="fl">6e6</span>))</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>fs <span class="ot">&lt;-</span> <span class="fu">flag_occurrences</span>(x, <span class="at">tests =</span> <span class="fu">c</span>(<span class="st">&quot;invalid&quot;</span>, <span class="st">&quot;outlier&quot;</span>), <span class="at">gazetteers =</span> <span class="fu">list</span>(<span class="at">sampling =</span> counts),</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>                       <span class="at">settings =</span> <span class="fu">list</span>(<span class="at">outlier =</span> <span class="fu">list</span>(<span class="at">sampling_thresh =</span> <span class="fl">0.25</span>)))</span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>x[fs<span class="sc">$</span>flag_outlier <span class="sc">!=</span> f<span class="sc">$</span>flag_outlier, <span class="fu">c</span>(<span class="st">&quot;species&quot;</span>, <span class="st">&quot;decimalLongitude&quot;</span>, <span class="st">&quot;decimalLatitude&quot;</span>)]</span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a><span class="co">#&gt;          species decimalLongitude decimalLatitude</span></span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a><span class="co">#&gt; 957 Erica carnea            -74.0            40.7</span></span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a><span class="co">#&gt; 958 Erica carnea            151.2           -33.9</span></span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a><span class="co">#&gt; 961   Pinus mugo             37.6            55.8</span></span></code></pre></div>
+<p>Russia, Australia and the United States have the three lowest
+densities in this table, at or below its 25 % quantile, so the outlier
+flags on the records in Moscow, Sydney and New York are lifted. The
+counts here are illustrative. Real ones come from
+<code>rgbif::occ_count(country = ...)</code> for each country, or from a
+tally of the input itself. The table is recorded in the reference label
+by size and checksum.</p>
+</div>
+<div id="species-with-many-records" class="section level2">
+<h2>Species with many records</h2>
+<p>For a species with 10,000 records or more the pairwise distances are
+replaced by a raster approximation, as in <a href="https://ropensci.github.io/CoordinateCleaner/">CoordinateCleaner</a>:
+records are counted on a 0.5-degree grid spanning the whole input, the
+statistic is computed between grid cells with distances weighted by the
+cell counts, and the records of the outlier cells are flagged.
+<code>settings = list(outlier = list(thinning = TRUE))</code> uses the
+grid for every species, and <code>thinning_res</code> sets the cell
+size. A species of 15,001 records with one record in Madrid:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>big <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">species =</span> <span class="st">&quot;Rhododendron ferrugineum&quot;</span>,</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>                  <span class="at">decimalLongitude =</span> <span class="fu">c</span>(<span class="fu">rnorm</span>(<span class="dv">15000</span>, <span class="dv">11</span>, <span class="fl">1.5</span>), <span class="sc">-</span><span class="fl">3.7</span>),</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>                  <span class="at">decimalLatitude =</span> <span class="fu">c</span>(<span class="fu">rnorm</span>(<span class="dv">15000</span>, <span class="fl">46.8</span>, <span class="fl">0.6</span>), <span class="fl">40.4</span>))</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="fu">system.time</span>(fb <span class="ot">&lt;-</span> <span class="fu">flag_occurrences</span>(big, <span class="at">tests =</span> <span class="st">&quot;outlier&quot;</span>))</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="co">#&gt;    0.01    0.00    0.02</span></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="fu">which</span>(fb<span class="sc">$</span>flag_outlier)</span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="co">#&gt; [1] 15001</span></span></code></pre></div>
+<p>The Madrid record is the only one flagged. CoordinateCleaner 3.0.1
+flags no records on this path; <a href="coordinatecleaner.html">Compatibility with CoordinateCleaner</a>
+shows the comparison.</p>
+</div>
+<div id="dataset-tests" class="section level2">
+<h2>Dataset tests</h2>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">flag_occurrences</span>(x, <span class="at">tests =</span> <span class="fu">c</span>(<span class="st">&quot;invalid&quot;</span>, <span class="st">&quot;dataset_ddmm&quot;</span>, <span class="st">&quot;dataset_rounded&quot;</span>))</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">aggregate</span>(<span class="fu">as.data.frame</span>(d)[<span class="fu">c</span>(<span class="st">&quot;flag_dataset_ddmm&quot;</span>, <span class="st">&quot;flag_dataset_rounded&quot;</span>)],</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>                       <span class="at">by =</span> <span class="fu">list</span>(<span class="at">dataset =</span> d<span class="sc">$</span>datasetKey), <span class="at">FUN =</span> all))</span></code></pre></div>
+<table>
+<thead>
+<tr class="header">
+<th align="left">dataset</th>
+<th align="left">flag_dataset_ddmm</th>
+<th align="left">flag_dataset_rounded</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">atlas-ddmm</td>
+<td align="left">TRUE</td>
+<td align="left">FALSE</td>
+</tr>
+<tr class="even">
+<td align="left">atlas-grid</td>
+<td align="left">FALSE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="odd">
+<td align="left">herbarium</td>
+<td align="left">FALSE</td>
+<td align="left">FALSE</td>
+</tr>
+<tr class="even">
+<td align="left">survey-a</td>
+<td align="left">FALSE</td>
+<td align="left">FALSE</td>
+</tr>
+<tr class="odd">
+<td align="left">survey-b</td>
+<td align="left">FALSE</td>
+<td align="left">FALSE</td>
+</tr>
+</tbody>
+</table>
+<p><code>dataset_ddmm</code> flags every record of the converted atlas
+and <code>dataset_rounded</code> every record of the gridded one; the
+three datasets of clean records pass both. The dataset key is
+<code>datasetKey</code>, GBIF’s identifier of the publishing dataset,
+and can be set with <code>occ_columns(dataset = ...)</code>. Records
+without a key are not tested. The two tests read different signs, which
+the decimal parts of the coordinates show:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>dec <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">dataset =</span> x<span class="sc">$</span>datasetKey,</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>                  <span class="at">lon =</span> x<span class="sc">$</span>decimalLongitude <span class="sc">%%</span> <span class="dv">1</span>, <span class="at">lat =</span> x<span class="sc">$</span>decimalLatitude <span class="sc">%%</span> <span class="dv">1</span>)</span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>dec <span class="ot">&lt;-</span> dec[dec<span class="sc">$</span>dataset <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;survey-a&quot;</span>, <span class="st">&quot;atlas-ddmm&quot;</span>, <span class="st">&quot;atlas-grid&quot;</span>), ]</span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a><span class="fu">ggplot</span>(dec, <span class="fu">aes</span>(lon, lat)) <span class="sc">+</span></span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">0.8</span>, <span class="at">colour =</span> <span class="st">&quot;#2E6F9E&quot;</span>) <span class="sc">+</span></span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>dataset) <span class="sc">+</span></span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a>  <span class="fu">coord_equal</span>() <span class="sc">+</span></span>
+<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.5</span>, <span class="dv">1</span>)) <span class="sc">+</span></span>
+<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">breaks =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.5</span>, <span class="dv">1</span>)) <span class="sc">+</span></span>
+<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;decimal part of longitude&quot;</span>, <span class="at">y =</span> <span class="st">&quot;decimal part of latitude&quot;</span>) <span class="sc">+</span></span>
+<span id="cb10-12"><a href="#cb10-12" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">17</span>) <span class="sc">+</span></span>
+<span id="cb10-13"><a href="#cb10-13" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">panel.spacing =</span> <span class="fu">unit</span>(<span class="dv">2</span>, <span class="st">&quot;lines&quot;</span>),</span>
+<span id="cb10-14"><a href="#cb10-14" tabindex="-1"></a>        <span class="at">panel.background =</span> <span class="fu">element_rect</span>(<span class="at">fill =</span> <span class="st">&quot;transparent&quot;</span>, <span class="at">colour =</span> <span class="cn">NA</span>),</span>
+<span id="cb10-15"><a href="#cb10-15" tabindex="-1"></a>        <span class="at">plot.background =</span> <span class="fu">element_rect</span>(<span class="at">fill =</span> <span class="st">&quot;transparent&quot;</span>, <span class="at">colour =</span> <span class="cn">NA</span>))</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+<p>The two tests look for different patterns in a dataset’s
+coordinates.</p>
+<p><code>dataset_ddmm</code> detects incorrect conversions from degrees
+and minutes to decimal degrees. In correctly converted coordinates, the
+decimal part can range from 0 to 1. With the conversion error, it never
+exceeds 0.59. The test looks for this missing range using a binomial
+test on a 1000 × 1000 grid.</p>
+<p><code>dataset_rounded</code> detects coordinates placed on a regular
+grid. Instead of taking many different values, the coordinates occur at
+fixed intervals. The test identifies this spacing through the
+autocorrelation of latitude and longitude histograms.</p>
+<p>In this example, the degree-minute atlas has the conversion error but
+no regular grid. The gridded atlas has decimal parts of 0.125, 0.375,
+0.625 and 0.875 on both axes, but no conversion error. Each atlas is
+therefore flagged by only one test.</p>
+</div>
+<div id="artificial-hotspots" class="section level2">
+<h2>Artificial hotspots</h2>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>ah <span class="ot">&lt;-</span> <span class="fu">reference_points</span>(<span class="st">&quot;aohi&quot;</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>h <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">species =</span> <span class="st">&quot;Erica carnea&quot;</span>, <span class="at">decimalLongitude =</span> ah<span class="sc">$</span>lon[ah<span class="sc">$</span>taxon <span class="sc">==</span> <span class="st">&quot;Plantae&quot;</span>][<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>] <span class="sc">+</span> <span class="fl">0.03</span>,</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>                <span class="at">decimalLatitude =</span> ah<span class="sc">$</span>lat[ah<span class="sc">$</span>taxon <span class="sc">==</span> <span class="st">&quot;Plantae&quot;</span>][<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>])</span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a><span class="fu">data.frame</span>(<span class="at">hotspot =</span> ah<span class="sc">$</span>notes[ah<span class="sc">$</span>taxon <span class="sc">==</span> <span class="st">&quot;Plantae&quot;</span>][<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>],</span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a>           <span class="at">flagged =</span> <span class="fu">flag_occurrences</span>(h, <span class="at">tests =</span> <span class="st">&quot;aohi&quot;</span>)<span class="sc">$</span>flag_aohi)</span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a><span class="co">#&gt;                       hotspot flagged</span></span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a><span class="co">#&gt; 1            zero coordinates    TRUE</span></span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a><span class="co">#&gt; 2  Reserva Natural La Planada    TRUE</span></span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a><span class="co">#&gt; 3 center of a 4km grid square    TRUE</span></span></code></pre></div>
+<p><code>aohi</code> flags records within 10 km of a point of the
+Artificial Hotspot Occurrence Inventory (Park et al. 2023): the
+coordinates that recur most often in GBIF plant, bird, insect and mammal
+records, such as (0, 0), a nature reserve or the centre of a
+mapping-grid square. The inventory’s <code>notes</code> and
+<code>determination</code> columns say why a point recurs and whether it
+is a real observation site, so it can be filtered before use (<a href="gazetteers.html">Custom reference points and polygons</a>).</p>
+</div>
+<div id="one-rule-over-all-of-them" class="section level2">
+<h2>One rule over all of them</h2>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>all_f <span class="ot">&lt;-</span> <span class="fu">flag_occurrences</span>(x, <span class="at">tests =</span> <span class="fu">c</span>(<span class="st">&quot;invalid&quot;</span>, <span class="st">&quot;outlier&quot;</span>, <span class="st">&quot;dataset_ddmm&quot;</span>, <span class="st">&quot;dataset_rounded&quot;</span>, <span class="st">&quot;aohi&quot;</span>))</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>t <span class="ot">&lt;-</span> <span class="fu">tally_flags</span>(all_f, <span class="at">by =</span> <span class="st">&quot;datasetKey&quot;</span>,</span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a>                 <span class="at">rules =</span> <span class="fu">list</span>(<span class="at">grouped =</span> <span class="fu">c</span>(<span class="st">&quot;outlier&quot;</span>, <span class="st">&quot;dataset_ddmm&quot;</span>, <span class="st">&quot;dataset_rounded&quot;</span>, <span class="st">&quot;aohi&quot;</span>)))</span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(t[, <span class="fu">c</span>(<span class="st">&quot;datasetKey&quot;</span>, <span class="st">&quot;n&quot;</span>, <span class="st">&quot;flagged_outlier&quot;</span>, <span class="st">&quot;flagged_dataset_ddmm&quot;</span>,</span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a>                   <span class="st">&quot;flagged_dataset_rounded&quot;</span>, <span class="st">&quot;flagged_aohi&quot;</span>, <span class="st">&quot;removed_grouped&quot;</span>, <span class="st">&quot;kept_grouped&quot;</span>)])</span></code></pre></div>
+<table>
+<colgroup>
+<col width="9%" />
+<col width="3%" />
+<col width="13%" />
+<col width="17%" />
+<col width="20%" />
+<col width="11%" />
+<col width="13%" />
+<col width="11%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">datasetKey</th>
+<th align="right">n</th>
+<th align="right">flagged_outlier</th>
+<th align="right">flagged_dataset_ddmm</th>
+<th align="right">flagged_dataset_rounded</th>
+<th align="right">flagged_aohi</th>
+<th align="right">removed_grouped</th>
+<th align="right">kept_grouped</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">atlas-ddmm</td>
+<td align="right">300</td>
+<td align="right">0</td>
+<td align="right">300</td>
+<td align="right">0</td>
+<td align="right">1</td>
+<td align="right">300</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">atlas-grid</td>
+<td align="right">300</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">300</td>
+<td align="right">3</td>
+<td align="right">300</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="left">herbarium</td>
+<td align="right">306</td>
+<td align="right">3</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">4</td>
+<td align="right">6</td>
+<td align="right">300</td>
+</tr>
+<tr class="even">
+<td align="left">survey-a</td>
+<td align="right">326</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">326</td>
+</tr>
+<tr class="odd">
+<td align="left">survey-b</td>
+<td align="right">329</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">329</td>
+</tr>
+</tbody>
+</table>
+<p>Both atlases are removed entirely. The herbarium loses six records:
+three geographic outliers and four records near known artificial
+hotspots, with one record flagged by both tests.</p>
+<p>The New York record lies 5 km from Central Park, a bird-recording
+hotspot. The Paris record, which passed the outlier test, lies 3.7 km
+from the centre of a French 10 km mapping grid cell. Two otherwise clean
+records in Bavaria are also flagged because they lie near centres of the
+German floristic mapping grid.</p>
+<p>The <code>aohi</code> flags in the atlases reflect similar patterns.
+Whether these records should be removed depends on whether grid-centre
+coordinates are suitable for the analysis.</p>
+</div>
+<div id="streamed-input" class="section level2">
+<h2>Streamed input</h2>
+<p>For input stored across multiple files, the group pass runs before
+the record-level tests. It reads all files twice. The first pass counts
+records per species and determines the coordinate range of each dataset.
+The second collects the information needed to test each group.</p>
+<p>To limit memory use, small species groups and fossil taxa are written
+to hashed bucket files, large species are counted on a grid, and dataset
+summaries are updated as records are read. This avoids loading the
+entire input into memory.</p>
+<p>Records of the same species or dataset are tested together, even when
+spread across files. The results are saved in
+<code>group_result.rds</code> in the output directory, so a resumed run
+can skip the group pass. Splitting the example table into three files
+produces the same tally as processing it as a data frame:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a>src <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;parts&quot;</span>); <span class="fu">dir.create</span>(src, <span class="at">showWarnings =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>) vectra<span class="sc">::</span><span class="fu">write_vtr</span>(x[<span class="fu">seq</span>(i, <span class="fu">nrow</span>(x), <span class="dv">3</span>), ], <span class="fu">file.path</span>(src, <span class="fu">sprintf</span>(<span class="st">&quot;part-%d.vtr&quot;</span>, i)))</span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a>out <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;flags-grouped&quot;</span>)</span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a>s <span class="ot">&lt;-</span> <span class="fu">flag_occurrences</span>(src, <span class="at">tests =</span> <span class="fu">c</span>(<span class="st">&quot;invalid&quot;</span>, <span class="st">&quot;outlier&quot;</span>, <span class="st">&quot;dataset_ddmm&quot;</span>, <span class="st">&quot;dataset_rounded&quot;</span>),</span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a>                      <span class="at">out =</span> out, <span class="at">keep =</span> <span class="fu">c</span>(<span class="st">&quot;species&quot;</span>, <span class="st">&quot;datasetKey&quot;</span>), <span class="at">verbose =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a>st <span class="ot">&lt;-</span> <span class="fu">tally_flags</span>(s, <span class="at">by =</span> <span class="st">&quot;datasetKey&quot;</span>, <span class="at">rules =</span> <span class="fu">list</span>(<span class="at">grouped =</span> <span class="fu">c</span>(<span class="st">&quot;outlier&quot;</span>, <span class="st">&quot;dataset_ddmm&quot;</span>, <span class="st">&quot;dataset_rounded&quot;</span>)))</span>
+<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a><span class="fu">identical</span>(st<span class="sc">$</span>removed_grouped, <span class="fu">tally_flags</span>(<span class="fu">flag_occurrences</span>(x, <span class="at">tests =</span> <span class="fu">c</span>(<span class="st">&quot;invalid&quot;</span>, <span class="st">&quot;outlier&quot;</span>, <span class="st">&quot;dataset_ddmm&quot;</span>,</span>
+<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a>                                                                       <span class="st">&quot;dataset_rounded&quot;</span>)),</span>
+<span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a>                                          <span class="at">by =</span> <span class="st">&quot;datasetKey&quot;</span>,</span>
+<span id="cb13-10"><a href="#cb13-10" tabindex="-1"></a>                                          <span class="at">rules =</span> <span class="fu">list</span>(<span class="at">grouped =</span> <span class="fu">c</span>(<span class="st">&quot;outlier&quot;</span>, <span class="st">&quot;dataset_ddmm&quot;</span>, <span class="st">&quot;dataset_rounded&quot;</span>)))<span class="sc">$</span>removed_grouped)</span>
+<span id="cb13-11"><a href="#cb13-11" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
+<p>The flags agree record by record as well; the package’s tests check
+that for every grouped test, including the fossil tests with their
+random age draws.</p>
+</div>
+<div id="practical-guidance" class="section level2">
+<h2>Practical guidance</h2>
+<ul>
+<li><p><strong>A grouped flag depends on the rest of the input.</strong>
+Adding records of a species can turn an outlier into a normal record,
+and removing a dataset’s records changes nothing for the other datasets.
+Run the grouped tests on the table that goes into the analysis, after
+taxonomic filtering, not on a larger extract.</p></li>
+<li><p><strong>The quantile threshold is the conservative
+default.</strong> At Q75 + 5 x IQR it flagged three of four far records
+and no clean one here; the MAD threshold flagged all four plus 15
+records inside the species’ areas. <code>mltpl</code> moves either
+threshold.</p></li>
+<li><p><strong>Species below <code>min_occs</code> distinct points are
+not tested.</strong> With fewer than 7 points the spread of the
+distances says little; <code>min_occs</code> can be raised, not usefully
+lowered below a handful.</p></li>
+<li><p><strong>The dataset tests need a dataset key and a reasonable
+span.</strong> <code>dataset_ddmm</code> tests only datasets spanning at
+least <code>min_span</code> degrees (2) on both axes;
+<code>dataset_rounded</code> needs at least
+<code>min_unique_ds_size</code> distinct points (4) and reads histogram
+regularities, so a small or highly clustered dataset can be flagged by
+it without being gridded. Its result is best read per dataset, with
+<code>tally_flags(by = &quot;datasetKey&quot;)</code>, before it goes into a
+rule.</p></li>
+<li><p><strong>A raster approximation answers a coarser
+question.</strong> For species of 10,000 records or more, a cell of 0.5
+degrees is the unit: a single far record forms its own cell and is
+flagged, but an outlier cell next to the main range is not.</p></li>
+</ul>
+</div>
+<div id="references" class="section level2">
+<h2>References</h2>
+<p>Park DS, Xie Y, Thammavong HT, Tulaiha R, Feng X (2023). Artificial
+Hotspot Occurrence Inventory (AHOI). <em>Journal of Biogeography</em>
+50:441-449. <a href="https://doi.org/10.1111/jbi.14543">doi:10.1111/jbi.14543</a></p>
+<p>Zizka A, Silvestro D, Andermann T, Azevedo J, Duarte Ritter C, Edler
+D, Farooq H, Herdean A, Ariza M, Scharn R, Svanteson S, Wengström N,
+Zizka V, Antonelli A (2019). CoordinateCleaner: standardized cleaning of
+occurrence records from biological collection databases. <em>Methods in
+Ecology and Evolution</em> 10:744-751. <a href="https://doi.org/10.1111/2041-210X.13152">doi:10.1111/2041-210X.13152</a></p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

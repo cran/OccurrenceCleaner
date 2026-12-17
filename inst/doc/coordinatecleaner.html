@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Compatibility with CoordinateCleaner</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Compatibility with CoordinateCleaner</h1>
+
+
+
+<p>OccurrenceCleaner extends the record-cleaning tests developed in <a href="https://ropensci.github.io/CoordinateCleaner/">CoordinateCleaner</a>
+(Zizka et al. <a href="https://doi.org/10.1111/2041-210X.13152">2019</a>) to tables
+containing millions to billions of records. It processes large datasets
+in chunks from disk, including snapshots of the Global Biodiversity
+Information Facility (GBIF), and adds tests based on GBIF metadata and
+genus habitats.</p>
+<p>Each test stores a flag alongside the original record. You can then
+inspect what was flagged, compare cleaning rules, and choose which
+records to exclude without rerunning the tests. This makes it practical
+to explore how cleaning choices affect an entire dataset.</p>
+<p>CoordinateCleaner provides the underlying test definitions, default
+distances, and methods for identifying coordinate errors, outliers,
+dataset-wide patterns, and fossil-age problems. It underwent rOpenSci
+software peer review in 2018 and remains the methodological reference to
+cite for these tests. OccurrenceCleaner was first released in 2026; its
+agreement with CoordinateCleaner is checked by its test suite, and it
+has yet to undergo independent software review.</p>
+<p>This article shows where the two packages agree, under which
+settings, and where their results change and why. It maps each
+CoordinateCleaner function to its counterpart, describes how agreement
+is tested and how to check it on your own records, and gives timings for
+the tests both packages run. The chunks that call CoordinateCleaner run
+only when it is installed; it is a suggested package, not a dependency.
+Installation is covered in <a href="OccurrenceCleaner.html">Get
+started</a>.</p>
+<div id="running-both-packages-on-the-same-records" class="section level2">
+<h2>Running both packages on the same records</h2>
+<p>Both packages can run several tests in one call and return every
+record, with one logical column per test. The columns mean opposite
+things. In CoordinateCleaner, <code>TRUE</code> marks a record that
+passed the test. In OccurrenceCleaner, <code>TRUE</code> marks a record
+that failed it. Comparing the two outputs therefore means inverting one
+of them.</p>
+<p>The example data are 4,000 records placed within 30 km of five
+capitals, so that some of them lie inside the 10 km buffer of the
+capital test. Fifty of them are then overwritten with errors:</p>
+<ul>
+<li><p>20 are placed at (0, 0), which the zero and equal tests flag in
+both packages.</p></li>
+<li><p>20 are given a latitude equal to their longitude, for the equal
+test.</p></li>
+<li><p>10 are given coordinates within 0.3 degrees of zero, where the
+zero tests of the two packages differ.</p></li>
+</ul>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(OccurrenceCleaner)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">3</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>caps <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="at">lon =</span> <span class="fu">c</span>(<span class="fl">16.37</span>, <span class="fl">2.35</span>, <span class="sc">-</span><span class="fl">3.70</span>, <span class="fl">13.40</span>, <span class="fl">69.17</span>), <span class="at">lat =</span> <span class="fu">c</span>(<span class="fl">48.21</span>, <span class="fl">48.86</span>, <span class="fl">40.42</span>, <span class="fl">52.52</span>, <span class="fl">34.53</span>))</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>k <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="dv">5</span>, <span class="dv">4000</span>, <span class="cn">TRUE</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>p <span class="ot">&lt;-</span> geosphere<span class="sc">::</span><span class="fu">destPoint</span>(caps[k, ], <span class="at">b =</span> <span class="fu">runif</span>(<span class="dv">4000</span>, <span class="dv">0</span>, <span class="dv">360</span>), <span class="at">d =</span> <span class="dv">30000</span> <span class="sc">*</span> <span class="fu">sqrt</span>(<span class="fu">runif</span>(<span class="dv">4000</span>)))</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">species =</span> <span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;a&quot;</span>, <span class="st">&quot;b&quot;</span>), <span class="dv">4000</span>, <span class="cn">TRUE</span>),</span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>                <span class="at">decimalLongitude =</span> <span class="fu">round</span>(p[, <span class="dv">1</span>], <span class="dv">4</span>), <span class="at">decimalLatitude =</span> <span class="fu">round</span>(p[, <span class="dv">2</span>], <span class="dv">4</span>))</span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a>x[<span class="dv">1</span><span class="sc">:</span><span class="dv">20</span>, <span class="dv">2</span><span class="sc">:</span><span class="dv">3</span>] <span class="ot">&lt;-</span> <span class="dv">0</span></span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a>x[<span class="dv">21</span><span class="sc">:</span><span class="dv">40</span>, <span class="dv">3</span>] <span class="ot">&lt;-</span> x[<span class="dv">21</span><span class="sc">:</span><span class="dv">40</span>, <span class="dv">2</span>]</span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a>x[<span class="dv">41</span><span class="sc">:</span><span class="dv">50</span>, <span class="dv">2</span><span class="sc">:</span><span class="dv">3</span>] <span class="ot">&lt;-</span> <span class="fu">round</span>(<span class="fu">runif</span>(<span class="dv">20</span>, <span class="sc">-</span><span class="fl">0.3</span>, <span class="fl">0.3</span>), <span class="dv">4</span>)</span></code></pre></div>
+<p>Run seven tests in both packages.
+<code>reference = &quot;CoordinateCleaner&quot;</code> reads that package’s own
+reference points at run time, so both test against the same points:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>cc <span class="ot">&lt;-</span> CoordinateCleaner<span class="sc">::</span><span class="fu">clean_coordinates</span>(</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>  x, <span class="at">lon =</span> <span class="st">&quot;decimalLongitude&quot;</span>, <span class="at">lat =</span> <span class="st">&quot;decimalLatitude&quot;</span>, <span class="at">species =</span> <span class="st">&quot;species&quot;</span>,</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>  <span class="at">tests =</span> <span class="fu">c</span>(<span class="st">&quot;capitals&quot;</span>, <span class="st">&quot;centroids&quot;</span>, <span class="st">&quot;equal&quot;</span>, <span class="st">&quot;gbif&quot;</span>, <span class="st">&quot;institutions&quot;</span>, <span class="st">&quot;zeros&quot;</span>, <span class="st">&quot;duplicates&quot;</span>),</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>  <span class="at">value =</span> <span class="st">&quot;spatialvalid&quot;</span>, <span class="at">verbose =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>oc <span class="ot">&lt;-</span> <span class="fu">flag_occurrences</span>(x, <span class="at">tests =</span> <span class="fu">c</span>(<span class="st">&quot;invalid&quot;</span>, <span class="st">&quot;zero&quot;</span>, <span class="st">&quot;equal&quot;</span>, <span class="st">&quot;capital&quot;</span>, <span class="st">&quot;centroid&quot;</span>,</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>                                    <span class="st">&quot;institution&quot;</span>, <span class="st">&quot;gbif_headquarters&quot;</span>, <span class="st">&quot;duplicate&quot;</span>),</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>                       <span class="at">reference =</span> <span class="st">&quot;CoordinateCleaner&quot;</span>)</span></code></pre></div>
+<p>Per test, the number of records each package flags and the share of
+records with the same verdict:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>pairs <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">.zer =</span> <span class="st">&quot;zero&quot;</span>, <span class="at">.equ =</span> <span class="st">&quot;equal&quot;</span>, <span class="at">.cap =</span> <span class="st">&quot;capital&quot;</span>, <span class="at">.cen =</span> <span class="st">&quot;centroid&quot;</span>,</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>           <span class="at">.inst =</span> <span class="st">&quot;institution&quot;</span>, <span class="at">.gbf =</span> <span class="st">&quot;gbif_headquarters&quot;</span>, <span class="at">.dpl =</span> <span class="st">&quot;duplicate&quot;</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>agree <span class="ot">&lt;-</span> <span class="fu">vapply</span>(<span class="fu">names</span>(pairs), <span class="cf">function</span>(cn)</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>  <span class="fu">mean</span>((<span class="sc">!</span>cc[[cn]]) <span class="sc">==</span> oc[[<span class="fu">paste0</span>(<span class="st">&quot;flag_&quot;</span>, pairs[[cn]])]], <span class="at">na.rm =</span> <span class="cn">TRUE</span>), <span class="fu">numeric</span>(<span class="dv">1</span>))</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">data.frame</span>(<span class="at">CoordinateCleaner =</span> <span class="fu">names</span>(pairs), <span class="at">OccurrenceCleaner =</span> pairs,</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>                        <span class="at">flagged_cc =</span> <span class="fu">vapply</span>(<span class="fu">names</span>(pairs), <span class="cf">function</span>(cn) <span class="fu">sum</span>(<span class="sc">!</span>cc[[cn]], <span class="at">na.rm =</span> <span class="cn">TRUE</span>), <span class="dv">1</span>),</span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a>                        <span class="at">flagged_oc =</span> <span class="fu">vapply</span>(pairs, <span class="cf">function</span>(t) <span class="fu">sum</span>(oc[[<span class="fu">paste0</span>(<span class="st">&quot;flag_&quot;</span>, t)]]), <span class="dv">1</span>),</span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a>                        <span class="at">agreement =</span> <span class="fu">round</span>(agree, <span class="dv">5</span>)), <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<table>
+<colgroup>
+<col width="26%" />
+<col width="26%" />
+<col width="16%" />
+<col width="16%" />
+<col width="14%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">CoordinateCleaner</th>
+<th align="left">OccurrenceCleaner</th>
+<th align="right">flagged_cc</th>
+<th align="right">flagged_oc</th>
+<th align="right">agreement</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">.zer</td>
+<td align="left">zero</td>
+<td align="right">20</td>
+<td align="right">30</td>
+<td align="right">0.99750</td>
+</tr>
+<tr class="even">
+<td align="left">.equ</td>
+<td align="left">equal</td>
+<td align="right">40</td>
+<td align="right">40</td>
+<td align="right">1.00000</td>
+</tr>
+<tr class="odd">
+<td align="left">.cap</td>
+<td align="left">capital</td>
+<td align="right">435</td>
+<td align="right">436</td>
+<td align="right">0.99975</td>
+</tr>
+<tr class="even">
+<td align="left">.cen</td>
+<td align="left">centroid</td>
+<td align="right">29</td>
+<td align="right">29</td>
+<td align="right">1.00000</td>
+</tr>
+<tr class="odd">
+<td align="left">.inst</td>
+<td align="left">institution</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">1.00000</td>
+</tr>
+<tr class="even">
+<td align="left">.gbf</td>
+<td align="left">gbif_headquarters</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">1.00000</td>
+</tr>
+<tr class="odd">
+<td align="left">.dpl</td>
+<td align="left">duplicate</td>
+<td align="right">18</td>
+<td align="right">18</td>
+<td align="right">1.00000</td>
+</tr>
+</tbody>
+</table>
+<p>Five of the seven tests give the same verdict on every record.
+<code>zero</code> differs for the 10 records near but not at (0, 0), and
+<code>capital</code> for records at the edge of the buffer; <a href="#where-the-results-differ">Where the results differ</a> explains
+both.</p>
+<div id="removing-the-flagged-records" class="section level3">
+<h3>Removing the flagged records</h3>
+<p>CoordinateCleaner’s single-test functions return the records that
+pass by default (<code>value = &quot;clean&quot;</code>), so a chain of them
+removes records as it goes:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">library</span>(CoordinateCleaner)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>clean <span class="ot">&lt;-</span> x <span class="sc">|&gt;</span></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>  <span class="fu">cc_val</span>() <span class="sc">|&gt;</span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>  <span class="fu">cc_equ</span>() <span class="sc">|&gt;</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>  <span class="fu">cc_zero</span>() <span class="sc">|&gt;</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a>  <span class="fu">cc_cap</span>() <span class="sc">|&gt;</span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>  <span class="fu">cc_cen</span>() <span class="sc">|&gt;</span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a>  <span class="fu">cc_inst</span>() <span class="sc">|&gt;</span></span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a>  <span class="fu">cc_gbif</span>() <span class="sc">|&gt;</span></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a>  <span class="fu">cc_sea</span>()</span></code></pre></div>
+<p>Each test here has a cleaning function,
+<code>clean_&lt;test&gt;()</code>, which runs the test and returns the
+records it does not flag:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>clean <span class="ot">&lt;-</span> x <span class="sc">|&gt;</span></span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>  <span class="fu">clean_invalid</span>() <span class="sc">|&gt;</span></span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>  <span class="fu">clean_equal</span>() <span class="sc">|&gt;</span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>  <span class="fu">clean_zero</span>() <span class="sc">|&gt;</span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>  <span class="fu">clean_capital</span>() <span class="sc">|&gt;</span></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>  <span class="fu">clean_centroid</span>() <span class="sc">|&gt;</span></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>  <span class="fu">clean_institution</span>() <span class="sc">|&gt;</span></span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a>  <span class="fu">clean_gbif_headquarters</span>() <span class="sc">|&gt;</span></span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a>  <span class="fu">clean_sea</span>()</span></code></pre></div>
+<p>Both chains run tests in sequence, with each test receiving only the
+records kept by the previous steps. For the record-level tests shown
+here, this gives the same result as testing the full input. However, the
+differences explained in <a href="#where-the-results-differ">Where the
+results differ</a> can affect which records are kept.</p>
+<p>Each cleaning function accepts its test settings as arguments. For
+example, <code>clean_capital(x, buffer = 5000)</code> sets the buffer to
+5000 metres. The function’s help page, <code>?clean_capital</code>,
+documents the corresponding test.</p>
+<p>To keep all records and decide later which flags should lead to
+exclusion, use <code>flag_occurrences()</code> first, then
+<code>keep_unflagged()</code>:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">flag_occurrences</span>(x, <span class="at">tests =</span> <span class="fu">c</span>(<span class="st">&quot;invalid&quot;</span>, <span class="st">&quot;equal&quot;</span>, <span class="st">&quot;zero&quot;</span>, <span class="st">&quot;capital&quot;</span>, <span class="st">&quot;centroid&quot;</span>,</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>                                   <span class="st">&quot;institution&quot;</span>, <span class="st">&quot;gbif_headquarters&quot;</span>, <span class="st">&quot;sea&quot;</span>))</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>clean <span class="ot">&lt;-</span> <span class="fu">keep_unflagged</span>(f)</span></code></pre></div>
+<p><code>keep_unflagged()</code> keeps the records that no test that ran
+has flagged. Its <code>tests</code> argument sets which flags exclude a
+record, so a different rule needs no second run. This rule keeps the
+records near capitals for inspection:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>near_capital <span class="ot">&lt;-</span> <span class="fu">keep_unflagged</span>(f, <span class="at">tests =</span> <span class="fu">c</span>(<span class="st">&quot;invalid&quot;</span>, <span class="st">&quot;equal&quot;</span>, <span class="st">&quot;zero&quot;</span>, <span class="st">&quot;centroid&quot;</span>,</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>                                            <span class="st">&quot;institution&quot;</span>, <span class="st">&quot;gbif_headquarters&quot;</span>, <span class="st">&quot;sea&quot;</span>))</span></code></pre></div>
+<p>A grouped test (<code>duplicate</code>, <code>outlier</code>, the
+fossil outlier tests, the dataset tests) compares a record with the
+other records of its group. In a chain its result depends on which
+records the earlier steps removed, while <code>flag_occurrences()</code>
+runs it on the full input.</p>
+</div>
+</div>
+<div id="how-agreement-is-tested" class="section level2">
+<h2>How agreement is tested</h2>
+<p>The package’s test suite runs <a href="https://ropensci.github.io/CoordinateCleaner/">CoordinateCleaner</a>
+3.0.1 and <code>flag_occurrences()</code> on sampled records for every
+test both packages share, and requires identical flags except in the
+cases described under <a href="#where-the-results-differ">Where the
+results differ</a>. A second run of the suite uses the development
+version of CoordinateCleaner from GitHub, so a change there shows up as
+a failing test. The duplicate test is compared both on a data frame and
+on a table streamed from disk, where it still looks at the whole table,
+as CoordinateCleaner does.</p>
+<p>These tests show agreement on the sampled records. They do not show
+that either package’s flags are right for a given analysis; that depends
+on the data and the question, as CoordinateCleaner’s own tutorial points
+out.</p>
+<div id="checking-agreement-on-your-own-records" class="section level3">
+<h3>Checking agreement on your own records</h3>
+<p>To check agreement on your own data, run both packages on a sample of
+it as in the chunks above, with the same tests and the same reference
+data:</p>
+<ul>
+<li><p><code>reference = &quot;CoordinateCleaner&quot;</code>, so both use
+CoordinateCleaner’s reference points.</p></li>
+<li><p><code>land_scale = 50</code> when the sea test is included, since
+<code>clean_coordinates()</code> uses the 1:50 million land.
+OccurrenceCleaner’s own reference defaults to 1:10 million, and
+<code>reference = &quot;CoordinateCleaner&quot;</code> defaults to 1:110 million
+as <code>cc_sea()</code> does.</p></li>
+<li><p>The buffers you set in CoordinateCleaner
+(<code>capitals_rad</code>, …) passed in <code>buffers</code>, mapped in
+<a href="#arguments-and-output">Arguments and output</a>.</p></li>
+</ul>
+<p>The outlier test, the fossil outlier tests and the two dataset tests
+compare a record with the other records of its species, taxon or
+dataset, so their flags depend on the rest of the input. Compare them on
+the same input in both packages; adding records of a species can change
+whether a record of it is an outlier. A disagreement outside the cases
+described below is a bug in OccurrenceCleaner and can be reported on its
+<a href="https://github.com/gcol33/OccurrenceCleaner/issues">issue
+tracker</a>.</p>
+</div>
+</div>
+<div id="function-mapping" class="section level2">
+<h2>Function mapping</h2>
+<p>CoordinateCleaner has one function per test, <code>cc_cap()</code>
+for capitals, <code>cc_sea()</code> for the sea and so on, and three
+functions that run several tests at once: <a href="https://ropensci.github.io/CoordinateCleaner/reference/clean_coordinates.html"><code>clean_coordinates()</code></a>
+and <a href="https://ropensci.github.io/CoordinateCleaner/reference/clean_fossils.html"><code>clean_fossils()</code></a>,
+which return one column per test, and <a href="https://ropensci.github.io/CoordinateCleaner/reference/clean_dataset.html"><code>clean_dataset()</code></a>,
+which returns a table per dataset. In OccurrenceCleaner,
+<code>flag_occurrences()</code> runs any selected combination of tests.
+A test is chosen by name, its buffer is set in <code>buffers</code> and
+its other options in <code>settings</code>.</p>
+<p>The first table gives each test’s name in the three places it
+appears: CoordinateCleaner’s test function, the <code>tests</code>
+argument of CoordinateCleaner’s combined functions, and the
+<code>tests</code> argument of <code>flag_occurrences()</code>. The
+second table maps the arguments and the forms of output, and the third
+the functions around the tests.</p>
+<p>A test’s cleaning function, <code>clean_capital()</code> for the
+capital test and so on, removes the flagged records as
+CoordinateCleaner’s test functions do by default; <a href="#removing-the-flagged-records">Removing the flagged records</a>
+shows both chains.</p>
+<p>The packages share no function names, so both can be attached without
+one hiding the other’s functions.</p>
+<div id="tests" class="section level3">
+<h3>Tests</h3>
+<table>
+<colgroup>
+<col width="37%" />
+<col width="38%" />
+<col width="24%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Test function</th>
+<th align="left">tests in clean_coordinates() and others</th>
+<th align="left">tests in flag_occurrences()</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left"><code>cc_val()</code></td>
+<td align="left">always runs; <code>validity</code> in
+<code>clean_fossils()</code></td>
+<td align="left"><code>invalid</code></td>
+</tr>
+<tr class="even">
+<td align="left"><code>cc_zero()</code></td>
+<td align="left"><code>zeros</code></td>
+<td align="left"><code>zero</code></td>
+</tr>
+<tr class="odd">
+<td align="left"><code>cc_equ()</code></td>
+<td align="left"><code>equal</code></td>
+<td align="left"><code>equal</code></td>
+</tr>
+<tr class="even">
+<td align="left"><code>cc_cap()</code></td>
+<td align="left"><code>capitals</code></td>
+<td align="left"><code>capital</code></td>
+</tr>
+<tr class="odd">
+<td align="left"><code>cc_cen()</code></td>
+<td align="left"><code>centroids</code></td>
+<td align="left"><code>centroid</code></td>
+</tr>
+<tr class="even">
+<td align="left"><code>cc_inst()</code></td>
+<td align="left"><code>institutions</code></td>
+<td align="left"><code>institution</code></td>
+</tr>
+<tr class="odd">
+<td align="left"><code>cc_gbif()</code></td>
+<td align="left"><code>gbif</code></td>
+<td align="left"><code>gbif_headquarters</code></td>
+</tr>
+<tr class="even">
+<td align="left"><code>cc_sea()</code></td>
+<td align="left"><code>seas</code></td>
+<td align="left"><code>sea</code></td>
+</tr>
+<tr class="odd">
+<td align="left"><code>cc_urb()</code></td>
+<td align="left"><code>urban</code></td>
+<td align="left"><code>urban</code></td>
+</tr>
+<tr class="even">
+<td align="left"><code>cc_coun()</code></td>
+<td align="left"><code>countries</code></td>
+<td align="left"><code>country_mismatch</code></td>
+</tr>
+<tr class="odd">
+<td align="left"><code>cc_dupl()</code></td>
+<td align="left"><code>duplicates</code></td>
+<td align="left"><code>duplicate</code></td>
+</tr>
+<tr class="even">
+<td align="left"><code>cc_outl()</code></td>
+<td align="left"><code>outliers</code></td>
+<td align="left"><code>outlier</code></td>
+</tr>
+<tr class="odd">
+<td align="left"><code>cc_iucn()</code></td>
+<td align="left"><code>range</code></td>
+<td align="left"><code>range</code></td>
+</tr>
+<tr class="even">
+<td align="left"><code>cc_aohi()</code></td>
+<td align="left"><code>aohi</code></td>
+<td align="left"><code>aohi</code></td>
+</tr>
+<tr class="odd">
+<td align="left"><code>cf_equal()</code></td>
+<td align="left"><code>agesequal</code></td>
+<td align="left"><code>age_equal</code></td>
+</tr>
+<tr class="even">
+<td align="left"><code>cf_age()</code></td>
+<td align="left">not in <code>clean_fossils()</code></td>
+<td align="left"><code>age_outlier</code></td>
+</tr>
+<tr class="odd">
+<td align="left"><code>cf_outl()</code></td>
+<td align="left"><code>spatiotemp</code></td>
+<td align="left"><code>spatiotemporal_outlier</code></td>
+</tr>
+<tr class="even">
+<td align="left"><code>cf_range(method = &quot;quantile&quot;)</code> or
+<code>&quot;mad&quot;</code></td>
+<td align="left"><code>temprange</code></td>
+<td align="left"><code>age_range_outlier</code></td>
+</tr>
+<tr class="odd">
+<td align="left"><code>cd_ddmm()</code></td>
+<td align="left"><code>ddmm</code> in <code>clean_dataset()</code></td>
+<td align="left"><code>dataset_ddmm</code></td>
+</tr>
+<tr class="even">
+<td align="left"><code>cd_round()</code></td>
+<td align="left"><code>periodicity</code> in
+<code>clean_dataset()</code></td>
+<td align="left"><code>dataset_rounded</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>clean_coordinates()</code> always checks for missing or
+out-of-range coordinates first, and if any coordinate fails, it stops
+and returns that result alone. Here that check is the
+<code>invalid</code> test, and the other tests still run on the records
+that pass it.</p>
+</div>
+<div id="arguments-and-output" class="section level3">
+<h3>Arguments and output</h3>
+<table>
+<colgroup>
+<col width="24%" />
+<col width="34%" />
+<col width="41%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Setting</th>
+<th align="left">CoordinateCleaner</th>
+<th align="left">OccurrenceCleaner</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Running several tests</td>
+<td align="left"><code>clean_coordinates()</code>,
+<code>clean_fossils()</code>, <code>clean_dataset()</code></td>
+<td align="left"><code>flag_occurrences(x, tests = ...)</code></td>
+</tr>
+<tr class="even">
+<td align="left">Buffer around the reference points</td>
+<td align="left"><code>capitals_rad</code>, <code>centroids_rad</code>,
+<code>inst_rad</code>, …</td>
+<td align="left"><code>buffers = list(capital = ..., centroid = ..., institution = ...)</code></td>
+</tr>
+<tr class="odd">
+<td align="left">Options of the outlier and dataset tests</td>
+<td align="left"><code>method</code>, <code>mltpl</code>,
+<code>size_thresh</code>, <code>replicates</code>, …</td>
+<td align="left"><code>settings = list(outlier = list(method = ...), ...)</code></td>
+</tr>
+<tr class="even">
+<td align="left">Record counts for the sampling correction of the
+outlier test</td>
+<td align="left"><code>cc_outl(sampling_thresh = ...)</code>, counts
+queried from GBIF</td>
+<td align="left">the same option in <code>settings</code>, with the
+counts given as a table in
+<code>gazetteers = list(sampling = ...)</code></td>
+</tr>
+<tr class="odd">
+<td align="left">Your own reference points</td>
+<td align="left"><code>ref</code> of each test function;
+<code>capitals_ref</code>, <code>seas_ref</code>, … in
+<code>clean_coordinates()</code></td>
+<td align="left"><code>gazetteers = list(capital = ..., sea = ...)</code></td>
+</tr>
+<tr class="even">
+<td align="left">Scale of the land polygons in the sea test</td>
+<td align="left"><code>seas_scale</code> (default 50)</td>
+<td align="left"><code>land_scale</code> (default 10; 110 with
+<code>reference = &quot;CoordinateCleaner&quot;</code>, as
+<code>cc_sea()</code>)</td>
+</tr>
+<tr class="odd">
+<td align="left">Columns that define a duplicate</td>
+<td align="left"><code>cc_dupl(additions = ...)</code></td>
+<td align="left"><code>duplicate_by</code></td>
+</tr>
+<tr class="even">
+<td align="left">Limit on the width of a fossil’s age range</td>
+<td align="left"><code>cf_range(method = &quot;time&quot;, max_range = ...)</code></td>
+<td align="left">no test; <code>tally_flags(bins = ...)</code> on the
+range width</td>
+</tr>
+<tr class="odd">
+<td align="left">Removing the flagged records</td>
+<td align="left"><code>value = &quot;clean&quot;</code></td>
+<td align="left"><code>clean_capital()</code> and the other cleaning
+functions, or <code>keep_unflagged(f, tests = rule)</code> after
+flagging</td>
+</tr>
+<tr class="even">
+<td align="left">Keeping every record with its flags</td>
+<td align="left"><code>value = &quot;flagged&quot;</code> or
+<code>&quot;spatialvalid&quot;</code></td>
+<td align="left">the flag columns; <code>as_spatialvalid(f)</code> for
+the <code>spatialvalid</code> layout</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="functions-around-the-tests" class="section level3">
+<h3>Functions around the tests</h3>
+<p>The functions of CoordinateCleaner 3.0.1 besides the tests correspond
+to these:</p>
+<table>
+<colgroup>
+<col width="15%" />
+<col width="39%" />
+<col width="44%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">CoordinateCleaner</th>
+<th align="left">what it does</th>
+<th align="left">OccurrenceCleaner</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">cc_outl(sampling_thresh = …)</td>
+<td align="left">keeps outliers only in well-sampled countries, with
+record counts queried online</td>
+<td align="left">the same rule, with the record counts given as a table
+(gazetteers = list(sampling = …))</td>
+</tr>
+<tr class="even">
+<td align="left">write_pyrate()</td>
+<td align="left">writes fossil occurrences as PyRate input files</td>
+<td align="left">export_pyrate(), the same file layout</td>
+</tr>
+<tr class="odd">
+<td align="left">plot(<spatialvalid>)</td>
+<td align="left">maps flagged records</td>
+<td align="left">plot(f, type = “map”)</td>
+</tr>
+<tr class="even">
+<td align="left">summary(<spatialvalid>)</td>
+<td align="left">counts flagged records per test</td>
+<td align="left">summary(f)</td>
+</tr>
+<tr class="odd">
+<td align="left">is.spatialvalid()</td>
+<td align="left">checks the class of a clean_coordinates() result</td>
+<td align="left">the occ_flags class</td>
+</tr>
+</tbody>
+</table>
+<p>CoordinateCleaner’s <a href="https://ropensci.github.io/CoordinateCleaner/reference/cc_outl.html">outlier
+test</a> has an optional sampling correction, which keeps outliers
+flagged only in well-sampled countries. With the correction on, it
+downloads the record count of each country from GBIF at run time, so the
+same call can return different results as GBIF grows. OccurrenceCleaner
+takes the counts as a table and writes the table’s checksum to the
+reference label.</p>
+<p>The PyRate export is called <code>export_pyrate()</code>.
+CoordinateCleaner’s is <a href="https://ropensci.github.io/CoordinateCleaner/reference/write_pyrate.html"><code>write_pyrate()</code></a>,
+and with different names both stay usable when the two packages are
+attached.</p>
+<p>Code written for CoordinateCleaner’s output runs on a converted
+result, made with <code>as_spatialvalid()</code>. The converted result
+has the record columns, one column per test, the summary column and
+CoordinateCleaner’s class. The test columns carry CoordinateCleaner’s
+names and its sign, <code>TRUE</code> for a pass. CoordinateCleaner’s
+summary and plot methods run on the result unchanged, and so do filters
+on the summary column. For the validity, equal and duplicate tests, the
+package tests compare each column of a converted result with
+CoordinateCleaner’s own output.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>sv <span class="ot">&lt;-</span> <span class="fu">as_spatialvalid</span>(oc)</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="fu">head</span>(sv[, <span class="fu">c</span>(<span class="st">&quot;.zer&quot;</span>, <span class="st">&quot;.equ&quot;</span>, <span class="st">&quot;.cap&quot;</span>, <span class="st">&quot;.dpl&quot;</span>, <span class="st">&quot;.summary&quot;</span>)])</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="co">#&gt;    .zer  .equ .cap  .dpl .summary</span></span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="co">#&gt; 1 FALSE FALSE TRUE  TRUE    FALSE</span></span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="co">#&gt; 2 FALSE FALSE TRUE  TRUE    FALSE</span></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="co">#&gt; 3 FALSE FALSE TRUE FALSE    FALSE</span></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="co">#&gt; 4 FALSE FALSE TRUE FALSE    FALSE</span></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="co">#&gt; 5 FALSE FALSE TRUE FALSE    FALSE</span></span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a><span class="co">#&gt; 6 FALSE FALSE TRUE FALSE    FALSE</span></span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a><span class="fu">summary</span>(sv)</span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a><span class="co">#&gt;     .val     .zer     .equ     .cap     .cen    .inst     .gbf     .dpl </span></span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a><span class="co">#&gt;        0       30       40      436       29        0        0       18 </span></span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a><span class="co">#&gt; .summary </span></span>
+<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a><span class="co">#&gt;      491</span></span></code></pre></div>
+</div>
+</div>
+<div id="where-the-results-differ" class="section level2">
+<h2>Where the results differ</h2>
+<p>Most differences reflect design choices in OccurrenceCleaner: how
+buffers are measured, how invalid coordinates and random draws are
+handled, and which reference data are used by default. Four other
+differences arise from reported issues in CoordinateCleaner 3.0.1 (<a href="https://github.com/ropensci/CoordinateCleaner/issues/114">#114</a>,
+<a href="https://github.com/ropensci/CoordinateCleaner/issues/99">#99</a>,
+<a href="https://github.com/ropensci/CoordinateCleaner/issues/110">#110</a>,
+<a href="https://github.com/ropensci/CoordinateCleaner/issues/66">#66</a>),
+where tests either behave differently from their documentation or fail
+with an error. These issues may be resolved in later versions.</p>
+<div id="design-differences" class="section level3">
+<h3>Design differences</h3>
+<div id="buffer-circles" class="section level4">
+<h4>Buffer circles</h4>
+<p>The packages use different methods to test whether a record falls
+within a buffer:</p>
+<ul>
+<li><p>CoordinateCleaner approximates the buffer with a
+polygon.</p></li>
+<li><p>OccurrenceCleaner calculates the distance to the reference
+location directly.</p></li>
+</ul>
+<p>Because the polygon’s edges lie slightly inside the circle, records
+near the boundary can give different results.</p>
+<p>In this example, two records are placed 9,995 metres from the same
+reference point in Kabul, just inside a 10,000-metre buffer. One is
+aligned with a polygon vertex, while the other lies halfway between two
+vertices. Both are within the distance limit, but the polygon may
+exclude the second record.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>e <span class="ot">&lt;-</span> <span class="fu">new.env</span>()</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>utils<span class="sc">::</span><span class="fu">data</span>(<span class="st">&quot;countryref&quot;</span>, <span class="at">package =</span> <span class="st">&quot;CoordinateCleaner&quot;</span>, <span class="at">envir =</span> e)</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a></span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>kabul <span class="ot">&lt;-</span> <span class="fu">unlist</span>(</span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a>  e<span class="sc">$</span>countryref[</span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a>    e<span class="sc">$</span>countryref<span class="sc">$</span>iso3 <span class="sc">==</span> <span class="st">&quot;AFG&quot;</span>,</span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a>    <span class="fu">c</span>(<span class="st">&quot;capital.lon&quot;</span>, <span class="st">&quot;capital.lat&quot;</span>)</span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a>  ][<span class="dv">1</span>, ]</span>
+<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a>)</span>
+<span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a></span>
+<span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a>p <span class="ot">&lt;-</span> geosphere<span class="sc">::</span><span class="fu">destPoint</span>(kabul, <span class="at">b =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">2.5</span>), <span class="at">d =</span> <span class="dv">9995</span>)</span>
+<span id="cb9-12"><a href="#cb9-12" tabindex="-1"></a></span>
+<span id="cb9-13"><a href="#cb9-13" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb9-14"><a href="#cb9-14" tabindex="-1"></a>  <span class="at">species =</span> <span class="st">&quot;a&quot;</span>,</span>
+<span id="cb9-15"><a href="#cb9-15" tabindex="-1"></a>  <span class="at">decimalLongitude =</span> p[, <span class="dv">1</span>],</span>
+<span id="cb9-16"><a href="#cb9-16" tabindex="-1"></a>  <span class="at">decimalLatitude =</span> p[, <span class="dv">2</span>]</span>
+<span id="cb9-17"><a href="#cb9-17" tabindex="-1"></a>)</span>
+<span id="cb9-18"><a href="#cb9-18" tabindex="-1"></a></span>
+<span id="cb9-19"><a href="#cb9-19" tabindex="-1"></a><span class="fu">data.frame</span>(</span>
+<span id="cb9-20"><a href="#cb9-20" tabindex="-1"></a>  <span class="at">bearing =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">2.5</span>),</span>
+<span id="cb9-21"><a href="#cb9-21" tabindex="-1"></a>  <span class="at">distance_m =</span> <span class="dv">9995</span>,</span>
+<span id="cb9-22"><a href="#cb9-22" tabindex="-1"></a>  <span class="at">cc_flagged =</span> <span class="sc">!</span>CoordinateCleaner<span class="sc">::</span><span class="fu">cc_cap</span>(</span>
+<span id="cb9-23"><a href="#cb9-23" tabindex="-1"></a>    y, <span class="at">value =</span> <span class="st">&quot;flagged&quot;</span>, <span class="at">verbose =</span> <span class="cn">FALSE</span></span>
+<span id="cb9-24"><a href="#cb9-24" tabindex="-1"></a>  ),</span>
+<span id="cb9-25"><a href="#cb9-25" tabindex="-1"></a>  <span class="at">oc_flagged =</span> <span class="fu">flag_occurrences</span>(</span>
+<span id="cb9-26"><a href="#cb9-26" tabindex="-1"></a>    y,</span>
+<span id="cb9-27"><a href="#cb9-27" tabindex="-1"></a>    <span class="at">tests =</span> <span class="st">&quot;capital&quot;</span>,</span>
+<span id="cb9-28"><a href="#cb9-28" tabindex="-1"></a>    <span class="at">reference =</span> <span class="st">&quot;CoordinateCleaner&quot;</span></span>
+<span id="cb9-29"><a href="#cb9-29" tabindex="-1"></a>  )<span class="sc">$</span>flag_capital</span>
+<span id="cb9-30"><a href="#cb9-30" tabindex="-1"></a>)</span>
+<span id="cb9-31"><a href="#cb9-31" tabindex="-1"></a><span class="co">#&gt;   bearing distance_m cc_flagged oc_flagged</span></span>
+<span id="cb9-32"><a href="#cb9-32" tabindex="-1"></a><span class="co">#&gt; 1     0.0       9995       TRUE       TRUE</span></span>
+<span id="cb9-33"><a href="#cb9-33" tabindex="-1"></a><span class="co">#&gt; 2     2.5       9995      FALSE       TRUE</span></span></code></pre></div>
+<p>Both packages flag the first record. Only OccurrenceCleaner flags the
+second, which falls just outside CoordinateCleaner’s polygon despite
+being within the 10,000-metre buffer.</p>
+<p>Because both packages use the same reference point and buffer radius,
+the difference comes entirely from how they define the boundary.</p>
+</div>
+<div id="records-without-valid-coordinates" class="section level4">
+<h4>Records without valid coordinates</h4>
+<p>A record with a missing or out-of-range coordinate is treated
+differently by each package. In CoordinateCleaner the outcome depends on
+the test: the zero and equal tests return <code>NA</code> for it, the
+capital test treats it as clean, and the duplicate test flags the second
+of two such records. OccurrenceCleaner gives it the <code>invalid</code>
+flag and skips the other spatial tests. Including <code>invalid</code>
+in a cleaning rule removes these records; leaving it out keeps them,
+with no spatial flag.</p>
+</div>
+<div id="random-age-draws" class="section level4">
+<h4>Random age draws</h4>
+<p>CoordinateCleaner’s fossil tests draw one age uniformly from each
+record’s age range, run the test five times and keep the majority vote.
+The draws come from the session’s random stream in input order, so the
+flags change with the seed and with the row order. OccurrenceCleaner
+follows the same procedure but seeds a stream per taxon and orders the
+draws by record content, so the same records give the same flags
+whatever their order and however they are split across files. The seed
+is a setting of the age outlier test (<code>seed</code> under
+<code>age_outlier</code> in <code>settings</code>). When every age range
+has zero width nothing is drawn and the two packages give identical
+flags. When ages have to be drawn, the flags of a single run can differ
+record by record between the packages, even though the procedure is the
+same; the test suite checks only the zero-width case.</p>
+</div>
+<div id="records-without-a-dataset-key" class="section level4">
+<h4>Records without a dataset key</h4>
+<p>Records without a dataset key are left unflagged by both dataset
+tests here; CoordinateCleaner’s <code>cd_ddmm()</code> flags them.</p>
+</div>
+<div id="country-codes" class="section level4">
+<h4>Country codes</h4>
+<p>CoordinateCleaner compares the record’s country code with the ISO
+alpha-3 code of the polygon the record falls in. GBIF stores country
+codes as alpha-2, so a GBIF table has to be converted before the test
+runs. OccurrenceCleaner accepts alpha-2, alpha-3 and Natural Earth’s own
+three-letter code, so no conversion is needed. For records whose code is
+alpha-3 and whose country is in Natural Earth, the two tests agree,
+apart from the three countries described under <a href="#records-in-france-norway-and-kosovo">Records in France, Norway
+and Kosovo</a>.</p>
+</div>
+<div id="gazetteers" class="section level4">
+<h4>Gazetteers</h4>
+<p>By default the gazetteers are rebuilt from the sources
+CoordinateCleaner’s tables were originally derived from. They hold the
+same kinds of points but not the same coordinates; the <a href="reference-data.html">Reference data</a> article lists the sources
+and measures the differences. Points from sources CoordinateCleaner does
+not use, such as Wikidata institutions and Natural Earth capitals, are
+marked as extensions and included by default; <a href="reference-data.html#extension-points">Extension points</a> shows
+how to leave them out. Setting
+<code>reference = &quot;CoordinateCleaner&quot;</code> reads CoordinateCleaner’s
+own tables from your installation instead, and then reproduces its flags
+up to the differences listed on this page.</p>
+</div>
+</div>
+<div id="behaviour-of-coordinatecleaner-3.0.1" class="section level3">
+<h3>Behaviour of CoordinateCleaner 3.0.1</h3>
+<div id="the-zero-buffer" class="section level4">
+<h4>The zero buffer</h4>
+<p>Both packages flag records whose longitude or latitude is exactly
+zero, and both also flag a buffer around (0, 0). The buffer differs.
+CoordinateCleaner 3.0.1 applies a radius of 0.5 metres, while <a href="https://ropensci.github.io/CoordinateCleaner/reference/cc_zero.html">its
+documentation</a> specifies 0.5 degrees; OccurrenceCleaner uses the
+documented 0.5 degrees, so it flags a larger area around the origin.
+Setting the buffer to zero (<code>buffers = list(zero = 0)</code>) turns
+the buffer off and keeps only the exact-zero check.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>z <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">species =</span> <span class="st">&quot;a&quot;</span>, <span class="at">decimalLongitude =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.3</span>, <span class="fl">0.001</span>), <span class="at">decimalLatitude =</span> <span class="fu">c</span>(<span class="dv">12</span>, <span class="fl">0.3</span>, <span class="fl">0.001</span>))</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="fu">data.frame</span>(z[, <span class="dv">2</span><span class="sc">:</span><span class="dv">3</span>],</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>           <span class="at">cc_flagged =</span> <span class="sc">!</span>CoordinateCleaner<span class="sc">::</span><span class="fu">cc_zero</span>(z, <span class="at">value =</span> <span class="st">&quot;flagged&quot;</span>, <span class="at">verbose =</span> <span class="cn">FALSE</span>),</span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>           <span class="at">oc_flagged =</span> <span class="fu">flag_occurrences</span>(z, <span class="at">tests =</span> <span class="st">&quot;zero&quot;</span>)<span class="sc">$</span>flag_zero,</span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a>           <span class="at">oc_zero_buffer_0 =</span> <span class="fu">flag_occurrences</span>(z, <span class="at">tests =</span> <span class="st">&quot;zero&quot;</span>, <span class="at">buffers =</span> <span class="fu">list</span>(<span class="at">zero =</span> <span class="dv">0</span>))<span class="sc">$</span>flag_zero)</span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a><span class="co">#&gt;   decimalLongitude decimalLatitude cc_flagged oc_flagged oc_zero_buffer_0</span></span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a><span class="co">#&gt; 1            0.000          12.000       TRUE       TRUE             TRUE</span></span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a><span class="co">#&gt; 2            0.300           0.300      FALSE       TRUE            FALSE</span></span>
+<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a><span class="co">#&gt; 3            0.001           0.001      FALSE       TRUE            FALSE</span></span></code></pre></div>
+</div>
+<div id="records-in-france-norway-and-kosovo" class="section level4">
+<h4>Records in France, Norway and Kosovo</h4>
+<p>CoordinateCleaner 3.0.1 flags every record in France, Norway and
+Kosovo as a country mismatch. Natural Earth gives these three countries
+no ISO code in the column CoordinateCleaner reads (the value is
+<code>-99</code>), so no record can match. OccurrenceCleaner reads
+Natural Earth’s alternative code columns (<code>ISO_A2_EH</code>,
+<code>ISO_A3_EH</code>), which are filled for all three.</p>
+</div>
+<div id="outliers-of-large-species" class="section level4">
+<h4>Outliers of large species</h4>
+<p>For species of 10,000 records or more, and for every species when
+<code>thinning = TRUE</code>, CoordinateCleaner’s outlier test switches
+to a raster approximation: it counts records per cell of a 0.5-degree
+grid, computes the distance statistics between cells, and selects the
+outlier cells. In CoordinateCleaner 3.0.1 this path flags no records.
+Twenty records 1,000 km from the other 11,980 of their species show
+it:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">12000</span></span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>r <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">species =</span> <span class="st">&quot;a&quot;</span>, <span class="at">decimalLongitude =</span> <span class="fu">c</span>(<span class="fu">runif</span>(n <span class="sc">-</span> <span class="dv">20</span>, <span class="dv">10</span>, <span class="dv">20</span>), <span class="fu">runif</span>(<span class="dv">20</span>, <span class="dv">120</span>, <span class="dv">130</span>)),</span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a>                <span class="at">decimalLatitude =</span> <span class="fu">c</span>(<span class="fu">runif</span>(n <span class="sc">-</span> <span class="dv">20</span>, <span class="dv">40</span>, <span class="dv">50</span>), <span class="fu">runif</span>(<span class="dv">20</span>, <span class="sc">-</span><span class="dv">30</span>, <span class="sc">-</span><span class="dv">20</span>)))</span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a><span class="fu">c</span>(<span class="at">cc_flagged =</span> <span class="fu">sum</span>(<span class="sc">!</span>CoordinateCleaner<span class="sc">::</span><span class="fu">cc_outl</span>(r, <span class="at">value =</span> <span class="st">&quot;flagged&quot;</span>, <span class="at">verbose =</span> <span class="cn">FALSE</span>)),</span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a>  <span class="at">oc_flagged =</span> <span class="fu">sum</span>(<span class="fu">flag_occurrences</span>(r, <span class="at">tests =</span> <span class="st">&quot;outlier&quot;</span>)<span class="sc">$</span>flag_outlier))</span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a><span class="co">#&gt; cc_flagged oc_flagged </span></span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a><span class="co">#&gt;          0         20</span></span></code></pre></div>
+<p>OccurrenceCleaner’s outlier test uses the same grid, weights and
+statistics and flags the records of the outlier cells. Below 10,000
+records, where CoordinateCleaner computes exact distances, the two give
+identical flags.</p>
+</div>
+<div id="small-datasets" class="section level4">
+<h4>Small datasets</h4>
+<p>CoordinateCleaner’s <a href="https://ropensci.github.io/CoordinateCleaner/reference/cd_round.html"><code>cd_round()</code></a>
+skips datasets with fewer distinct coordinates than its minimum, but in
+version 3.0.1 an input that contains such a dataset next to larger ones
+stops with an error, so no dataset is tested. OccurrenceCleaner leaves
+the small dataset untested and tests the others.</p>
+</div>
+</div>
+</div>
+<div id="timings" class="section level2">
+<h2>Timings</h2>
+<p>The timings measure how long each package takes to run the tests both
+share, on synthetic records on one machine. They do not measure
+agreement, which the test suite above covers, or how either package
+performs on real occurrence data with its clustering and duplicates.</p>
+<p>The tables give the elapsed time in seconds of one call per test, on
+one million and on ten million records; lower values mean faster runs.
+In both packages the call used CoordinateCleaner’s reference points. The
+records were placed at random, a tenth of them within 30 km of a
+capital.</p>
+<p>Each time is the fastest of three runs. A CoordinateCleaner test
+whose single run took longer than 200 s was run once, which applies to
+the capital and centroid tests at ten million records. Each timing
+covers the whole call, including reading the reference points; the land
+polygons of both packages were loaded before timing started. The timer
+resolves 0.01 s.</p>
+<p>The machine was an AMD Ryzen 7 5700G with 64 GB of memory, running
+Windows 11 and R 4.6.1, with one process, OccurrenceCleaner 0.2.0 and
+CoordinateCleaner 3.0.1.</p>
+<div id="one-million-records" class="section level3">
+<h3>One million records</h3>
+<table>
+<thead>
+<tr class="header">
+<th align="left">Test</th>
+<th align="right">OccurrenceCleaner (s)</th>
+<th align="right">CoordinateCleaner (s)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left"><code>capital</code></td>
+<td align="right">0.14</td>
+<td align="right">24.64</td>
+</tr>
+<tr class="even">
+<td align="left"><code>centroid</code></td>
+<td align="right">0.16</td>
+<td align="right">33.80</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>institution</code></td>
+<td align="right">0.15</td>
+<td align="right">0.92</td>
+</tr>
+<tr class="even">
+<td align="left"><code>gbif_headquarters</code></td>
+<td align="right">0.08</td>
+<td align="right">0.58</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>sea</code></td>
+<td align="right">0.06</td>
+<td align="right">5.62</td>
+</tr>
+<tr class="even">
+<td align="left"><code>zero</code></td>
+<td align="right">0.05</td>
+<td align="right">0.59</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>equal</code></td>
+<td align="right">0.03</td>
+<td align="right">&lt; 0.01</td>
+</tr>
+<tr class="even">
+<td align="left"><code>invalid</code></td>
+<td align="right">0.02</td>
+<td align="right">4.72</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>duplicate</code></td>
+<td align="right">1.12</td>
+<td align="right">1.17</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="ten-million-records" class="section level3">
+<h3>Ten million records</h3>
+<table>
+<thead>
+<tr class="header">
+<th align="left">Test</th>
+<th align="right">OccurrenceCleaner (s)</th>
+<th align="right">CoordinateCleaner (s)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left"><code>capital</code></td>
+<td align="right">1.44</td>
+<td align="right">238.68</td>
+</tr>
+<tr class="even">
+<td align="left"><code>centroid</code></td>
+<td align="right">1.63</td>
+<td align="right">245.39</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>institution</code></td>
+<td align="right">1.68</td>
+<td align="right">7.38</td>
+</tr>
+<tr class="even">
+<td align="left"><code>gbif_headquarters</code></td>
+<td align="right">0.80</td>
+<td align="right">6.35</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>sea</code></td>
+<td align="right">0.66</td>
+<td align="right">58.43</td>
+</tr>
+<tr class="even">
+<td align="left"><code>zero</code></td>
+<td align="right">0.47</td>
+<td align="right">6.50</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>equal</code></td>
+<td align="right">0.37</td>
+<td align="right">0.06</td>
+</tr>
+<tr class="even">
+<td align="left"><code>invalid</code></td>
+<td align="right">0.31</td>
+<td align="right">43.33</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>duplicate</code></td>
+<td align="right">12.07</td>
+<td align="right">11.15</td>
+</tr>
+</tbody>
+</table>
+<p>The largest differences are in the capital and centroid tests: at ten
+million records they take 1.44 s and 1.63 s here, and 238.68 s and
+245.39 s in CoordinateCleaner. CoordinateCleaner is faster on the
+<code>equal</code> test (0.06 s against 0.37 s) and on the
+<code>duplicate</code> test (11.15 s against 12.07 s).</p>
+<p>For the proximity tests, CoordinateCleaner tests the records against
+a buffer polygon around the reference points, and this package looks up
+each record’s nearest reference point in a kd-tree.</p>
+</div>
+<div id="the-shared-tests-in-one-call" class="section level3">
+<h3>The shared tests in one call</h3>
+<p>With its own reference data, <code>flag_occurrences()</code> runs the
+nine CoordinateCleaner tests that need only coordinates and a species
+(<code>invalid</code>, <code>zero</code>, <code>equal</code>,
+<code>capital</code>, <code>centroid</code>, <code>institution</code>,
+<code>gbif_headquarters</code>, <code>sea</code> and
+<code>duplicate</code>) in one call in 1.91 s on one million records and
+19.45 s on ten million. The benchmark times this call for
+OccurrenceCleaner only.</p>
+<p><a href="on-disk.html">Large tables on disk</a> shows how a table on
+disk is read in chunks. The benchmark script is
+<code>bench/benchmark.R</code> in the source repository, and its results
+are in <code>bench/results/</code>.</p>
+</div>
+</div>
+<div id="when-is-coordinatecleaner-the-better-choice" class="section level2">
+<h2>When is CoordinateCleaner the better choice?</h2>
+<p>CoordinateCleaner has been in use since its first CRAN release in
+2017, went through rOpenSci review, and its tests have been applied and
+cited in published work. OccurrenceCleaner’s agreement with it rests on
+the test suite described above, on the records that suite samples.
+CoordinateCleaner may be the better choice when:</p>
+<ul>
+<li><p>Your data fits in memory and runs through CoordinateCleaner in an
+acceptable time, and your workflow and its methods section are already
+built on it.</p></li>
+<li><p>You want <code>cc_outl(sampling_thresh)</code> to query GBIF’s
+current record counts at run time rather than supply them as a
+table.</p></li>
+<li><p>Your cleaning uses only <code>equal</code> and
+<code>duplicate</code>, where CoordinateCleaner is as fast or faster in
+the timings above.</p></li>
+</ul>
+</div>
+<div id="references" class="section level2">
+<h2>References</h2>
+<p>Zizka A, Silvestro D, Andermann T, Azevedo J, Duarte Ritter C, Edler
+D, Farooq H, Herdean A, Ariza M, Scharn R, Svanteson S, Wengström N,
+Zizka V, Antonelli A (2019). CoordinateCleaner: standardized cleaning of
+occurrence records from biological collection databases. <em>Methods in
+Ecology and Evolution</em> 10:744-751. <a href="https://doi.org/10.1111/2041-210X.13152">doi:10.1111/2041-210X.13152</a></p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

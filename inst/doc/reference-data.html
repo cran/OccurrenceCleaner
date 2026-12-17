@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Reference data</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Reference data</h1>
+
+
+
+<p>Eight of the tests compare a record with reference data from a
+shipped layer: points (capitals, country and province centroids,
+biodiversity institutions, artificial hotspots) and polygons (land,
+urban areas, countries). The ninth, <code>range</code>, needs species
+range polygons, which the user supplies (<a href="gazetteers.html">Custom reference points and polygons</a>). This
+article lists where each layer comes from, how the package’s own
+reference data compare with <a href="https://ropensci.github.io/CoordinateCleaner/">CoordinateCleaner</a>’s,
+how much the choice of land scale changes the <code>sea</code> test, and
+how the reference version is recorded with the flags. Installation is
+covered in <a href="OccurrenceCleaner.html">Get started</a>.</p>
+<div id="the-layers" class="section level2">
+<h2>The layers</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(OccurrenceCleaner)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>ri <span class="ot">&lt;-</span> <span class="fu">reference_info</span>()</span></code></pre></div>
+<table>
+<colgroup>
+<col width="16%" />
+<col width="49%" />
+<col width="11%" />
+<col width="23%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Layer</th>
+<th align="left">Source</th>
+<th align="left">Version / snapshot</th>
+<th align="left">Retrieved</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">land_110</td>
+<td align="left">Natural Earth</td>
+<td align="left">4.1.0</td>
+<td align="left"><span style="white-space: nowrap">2026-10-09</span></td>
+</tr>
+<tr class="even">
+<td align="left">land_50</td>
+<td align="left">Natural Earth</td>
+<td align="left">4.1.0</td>
+<td align="left"><span style="white-space: nowrap">2026-10-09</span></td>
+</tr>
+<tr class="odd">
+<td align="left">land_10</td>
+<td align="left">Natural Earth</td>
+<td align="left">5.1.1</td>
+<td align="left"><span style="white-space: nowrap">2026-10-09</span></td>
+</tr>
+<tr class="even">
+<td align="left">countries_50</td>
+<td align="left">Natural Earth</td>
+<td align="left">5.1.1</td>
+<td align="left"><span style="white-space: nowrap">2026-10-09</span></td>
+</tr>
+<tr class="odd">
+<td align="left">urban_50</td>
+<td align="left">Natural Earth</td>
+<td align="left">4.1.0</td>
+<td align="left"><span style="white-space: nowrap">2026-10-09</span></td>
+</tr>
+<tr class="even">
+<td align="left">places_10</td>
+<td align="left">Natural Earth</td>
+<td align="left">5.1.2</td>
+<td align="left"><span style="white-space: nowrap">2026-10-09</span></td>
+</tr>
+<tr class="odd">
+<td align="left">admin0_10</td>
+<td align="left">Natural Earth</td>
+<td align="left">5.1.1</td>
+<td align="left"><span style="white-space: nowrap">2026-10-09</span></td>
+</tr>
+<tr class="even">
+<td align="left">admin1_10</td>
+<td align="left">Natural Earth</td>
+<td align="left">5.1.1</td>
+<td align="left"><span style="white-space: nowrap">2026-10-09</span></td>
+</tr>
+<tr class="odd">
+<td align="left">factbook</td>
+<td align="left">CIA World Factbook (factbook.json)</td>
+<td align="left">factbook.json 144d697</td>
+<td align="left"><span style="white-space: nowrap">2026-10-11</span></td>
+</tr>
+<tr class="even">
+<td align="left">world_borders</td>
+<td align="left">thematicmapping.org World Borders Dataset</td>
+<td align="left">0.3 (2008-07-30)</td>
+<td align="left"><span style="white-space: nowrap">2026-10-11</span></td>
+</tr>
+<tr class="odd">
+<td align="left">geolocate</td>
+<td align="left">GEOLocate web service</td>
+<td align="left">2026-10-11</td>
+<td align="left"><span style="white-space: nowrap">2026-10-11</span></td>
+</tr>
+<tr class="even">
+<td align="left">institutions</td>
+<td align="left">GBIF GRSciColl</td>
+<td align="left">2026-10-09</td>
+<td align="left"><span style="white-space: nowrap">2026-10-09</span></td>
+</tr>
+<tr class="odd">
+<td align="left">institutions_wikidata</td>
+<td align="left">Wikidata</td>
+<td align="left">2026-10-10</td>
+<td align="left"><span style="white-space: nowrap">2026-10-10</span></td>
+</tr>
+<tr class="even">
+<td align="left">institutions_wikipedia</td>
+<td align="left">Wikipedia, lists of natural history museums</td>
+<td align="left">7 page revisions (below)</td>
+<td align="left"><span style="white-space: nowrap">2026-10-11</span></td>
+</tr>
+<tr class="odd">
+<td align="left">institutions_geonames</td>
+<td align="left">GeoNames</td>
+<td align="left">2026-10-10</td>
+<td align="left"><span style="white-space: nowrap">2026-10-10</span></td>
+</tr>
+<tr class="even">
+<td align="left">institutions_bgci</td>
+<td align="left">BGCI GardenSearch</td>
+<td align="left">2026-10-10</td>
+<td align="left"><span style="white-space: nowrap">2026-10-10</span></td>
+</tr>
+<tr class="odd">
+<td align="left">institutions_index_herbariorum</td>
+<td align="left">Index Herbariorum (New York Botanical Garden)</td>
+<td align="left">2026-10-13</td>
+<td align="left"><span style="white-space: nowrap">2026-10-13</span></td>
+</tr>
+<tr class="even">
+<td align="left">institutions_gbif_registry</td>
+<td align="left">GBIF registry, publishing organisations</td>
+<td align="left">2026-10-13</td>
+<td align="left"><span style="white-space: nowrap">2026-10-13</span></td>
+</tr>
+<tr class="odd">
+<td align="left">institutions_coordinatecleaner_list</td>
+<td align="left">CoordinateCleaner 3.0.1 institution list, placed by
+Wikidata, OpenStreetMap (Nominatim) and GeoNames</td>
+<td align="left">3.0.1</td>
+<td align="left"><span style="white-space: nowrap">2026-10-13</span></td>
+</tr>
+<tr class="even">
+<td align="left">institutions_openstreetmap</td>
+<td align="left">OpenStreetMap, Overpass API (named institution
+features)</td>
+<td align="left">2026-10-13</td>
+<td align="left"><span style="white-space: nowrap">2026-10-13</span></td>
+</tr>
+<tr class="odd">
+<td align="left">institutions_status</td>
+<td align="left">CoordinateCleaner 3.0.1 institutions; overrides and
+checks by Google Maps, OpenStreetMap and satellite imagery</td>
+<td align="left">2026-11-17</td>
+<td align="left"><span style="white-space: nowrap">2026-11-17</span></td>
+</tr>
+<tr class="even">
+<td align="left">aohi</td>
+<td align="left">AHOI (Park et al. 2023)</td>
+<td align="left">2022-10-10</td>
+<td align="left"><span style="white-space: nowrap">2026-10-10</span></td>
+</tr>
+<tr class="odd">
+<td align="left">habitat</td>
+<td align="left">IRMNG (Rees 2026)</td>
+<td align="left">2026-10-06</td>
+<td align="left"><span style="white-space: nowrap">2026-10-10</span></td>
+</tr>
+</tbody>
+</table>
+<p><code>reference_info()</code> lists each source’s version, file name,
+download URL, SHA-256 checksum and licence.</p>
+<ul>
+<li><p>The factbook version is the shortened commit hash of the
+factbook.json mirror. <code>reference_info()</code> gives the full
+hash.</p></li>
+<li><p>Wikipedia lists use fixed page revisions: en 1376233148; de
+267938927; fr 240149609; nl 69876533; pt 71307420; ar 76691072; eo
+9165115.</p></li>
+<li><p>The Interim Register of Marine and Nonmarine Genera (IRMNG) is
+cited as: Rees, T. (compiler) (2026), <em>The Interim Register of Marine
+and Nonmarine Genera</em>, available from <a href="https://www.irmng.org">irmng.org</a> at VLIZ.</p></li>
+<li><p>The layer name <code>aohi</code> follows <a href="https://ropensci.github.io/CoordinateCleaner/">CoordinateCleaner</a>’s
+<code>cc_aohi()</code>. The inventory itself uses the abbreviation
+AHOI.</p></li>
+</ul>
+<p>The tests use the following layers:</p>
+<table>
+<colgroup>
+<col width="10%" />
+<col width="89%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">test</th>
+<th align="left">reference data</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">capital</td>
+<td align="left">CIA World Factbook capital coordinates, Natural Earth
+populated places: admin-0 capitals, alternative capitals and capitals of
+dependent territories</td>
+</tr>
+<tr class="even">
+<td align="left">centroid</td>
+<td align="left">CIA World Factbook, thematicmapping.org World Borders
+and GEOLocate country points, Natural Earth admin-0 polygon centroids
+and label points, admin-1 label points</td>
+</tr>
+<tr class="odd">
+<td align="left">institution</td>
+<td align="left">CoordinateCleaner’s institutions, 573 moved (565 to
+their Google Maps place), and the confirmed points of GBIF GRSciColl,
+Wikidata, Wikipedia’s lists of natural history museums, BGCI, Index
+Herbariorum, the GBIF registry and OpenStreetMap</td>
+</tr>
+<tr class="even">
+<td align="left">gbif_headquarters</td>
+<td align="left">one fixed point, 12.58 E, 55.67 N</td>
+</tr>
+<tr class="odd">
+<td align="left">aohi</td>
+<td align="left">Artificial Hotspot Occurrence Inventory (Park et
+al. 2023), 308 points</td>
+</tr>
+<tr class="even">
+<td align="left">sea</td>
+<td align="left">Natural Earth land at 1:10 million (default), 1:50
+million or 1:110 million</td>
+</tr>
+<tr class="odd">
+<td align="left">urban</td>
+<td align="left">Natural Earth urban areas 1:50 million</td>
+</tr>
+<tr class="even">
+<td align="left">country_mismatch</td>
+<td align="left">Natural Earth admin-0 countries 1:50 million</td>
+</tr>
+<tr class="odd">
+<td align="left">sea_nonmarine, land_marine</td>
+<td align="left">the land of sea, and genus habitats from the Interim
+Register of Marine and Nonmarine Genera</td>
+</tr>
+</tbody>
+</table>
+<p>The sections below give the provenance of each layer: its sources,
+their licences and retrieval dates, and how the points were matched or
+placed.</p>
+<div id="capitals" class="section level3">
+<h3>Capitals</h3>
+<p>The capitals are the capital “geographic coordinates” of the CIA
+World Factbook, the source of <a href="https://ropensci.github.io/CoordinateCleaner/">CoordinateCleaner</a>’s
+capitals, read from the same factbook.json mirror: one point per country
+profile, 232 in all. The Natural Earth admin-0 capitals, alternative
+capitals and capitals of dependent territories that lie more than 20 km
+from every Factbook capital are added with <code>extension</code>
+<code>TRUE</code>, except the capitals of regions within a country whose
+country code has its own Factbook capital (Edinburgh, Funchal, Novi
+Sad): 22 points. A Natural Earth point nearer a Factbook capital places
+the same city a second time (Berlin 0.8 km, London 2.5 km from the
+Factbook point) and would only widen its 10 km buffer. A record
+georeferenced to its country code lands at the capital of that code, so
+a region capital adds a place where such records gather only when the
+region has a code of its own (Hong Kong, Macau, Mariehamn for the Aland
+Islands, Gaza City for Palestine).</p>
+</div>
+<div id="country-and-province-centroids" class="section level3">
+<h3>Country and province centroids</h3>
+<p>The country centroids come from the three sources CoordinateCleaner’s
+table is compiled from, each taken from the source itself:</p>
+<ul>
+<li><p>The “Geographic coordinates” of the CIA World Factbook (public
+domain), read from the factbook.json mirror of the Factbook country
+profiles on 2026-10-11: 275 points.</p></li>
+<li><p>The label points of the World Borders Dataset 0.3 by Bjorn
+Sandvik, thematicmapping.org, under CC BY-SA, from the GeoJSON
+conversion of the dataset at github.com/jeffaudi/world-borders-geojson:
+246 points.</p></li>
+<li><p>Every point the GEOLocate georeferencing service (geo-locate.org)
+returns when a country name is entered as country and locality, queried
+on 2026-10-11 for each country name of the three tables: 548 points.
+GEOLocate also returns places that carry a country’s name. One such
+place, Niger State in Nigeria for “Niger”, lies inside another country
+more than 100 km from the queried one and is left out.</p></li>
+</ul>
+<p>The Natural Earth admin-0 polygon centroids, computed on the sphere,
+and label points (516) are added with <code>extension</code>
+<code>TRUE</code>. The province centroids are the Natural Earth admin-1
+label points.</p>
+</div>
+<div id="land-countries-and-urban-areas" class="section level3">
+<h3>Land, countries and urban areas</h3>
+<p>The land, country and urban-area polygons are Natural Earth layers at
+the scales the table above gives. All Natural Earth layers are in the
+public domain; the Natural Earth terms of use say that “No permission is
+needed to use Natural Earth.”</p>
+</div>
+<div id="institutions" class="section level3">
+<h3>Institutions</h3>
+<p>The institution test uses the 9,773 institutions with coordinates in
+CoordinateCleaner 3.0.1’s table, and the points of other sources that a
+check beyond their own source confirms. The <code>status</code> column
+of <code>reference_points(&quot;institution&quot;)</code> says which a point is:
+<code>&quot;cc&quot;</code>, <code>&quot;override&quot;</code>, <code>&quot;confirmed&quot;</code> or
+<code>&quot;unconfirmed&quot;</code>. The test excludes all 10,210 unconfirmed
+points. Google Maps, OpenStreetMap, labelled satellite imagery and the
+final nearby-feature review found no accepted independent confirmation
+for them. They remain available for inspection and explicit
+custom-gazetteer use.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>inst <span class="ot">&lt;-</span> <span class="fu">reference_points</span>(<span class="st">&quot;institution&quot;</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">table</span>(inst<span class="sc">$</span>source, inst<span class="sc">$</span>status)</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="co">#&gt;                         </span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="co">#&gt;                            cc confirmed override unconfirmed</span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="co">#&gt;   BGCI                      0      1528        0        2119</span></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="co">#&gt;   CoordinateCleaner      9200         0        0           0</span></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="co">#&gt;   CoordinateCleaner list    0      1708        0        1422</span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="co">#&gt;   GBIF registry             0      1318        0        1147</span></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="co">#&gt;   GRSciColl                 0      3306        0        2697</span></span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="co">#&gt;   GeoNames                  0         3        0           0</span></span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="co">#&gt;   Google Maps               0         0      565           0</span></span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a><span class="co">#&gt;   Index Herbariorum         0       588        0         473</span></span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a><span class="co">#&gt;   OpenStreetMap             0         0        4           0</span></span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a><span class="co">#&gt;   Wikidata                  0      6075        0        1718</span></span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a><span class="co">#&gt;   Wikipedia                 0        66        4         634</span></span></code></pre></div>
+<p>Of CoordinateCleaner’s points, 9,200 are used as that package has
+them. The other 573 are moved. Of these, 565 are moved to the place
+Google Maps gives for the institution. For each of them, a Google Maps
+place with the institution’s name lies within 25 km of the city in
+CoordinateCleaner’s record, while CoordinateCleaner’s point lies more
+than 25 km from both that place and the city. The median distance
+between the two points is 430 km. CoordinateCleaner places Duke
+University, listed in Durham, North Carolina, in southern California,
+for example. The SCAR Expert Group on Birds and Marine Mammals has no
+site of its own; it is moved from a point in France to the secretariat
+of SCAR, the Scientific Committee on Antarctic Research, in Cambridge.
+Seven more, whose Google Maps search gave no place, are moved to the
+site Wikipedia or OpenStreetMap gives: the Canadian National Mycological
+Herbarium, for example, from Edmonton to the Central Experimental Farm
+in Ottawa. The <code>cc_lon</code> and <code>cc_lat</code> columns keep
+CoordinateCleaner’s coordinates, and <code>evidence</code> names the
+place and the URL its coordinates were read from.</p>
+<p>Every one of CoordinateCleaner’s points was searched in Google Maps
+by name, city and country between 2026-10-13 and 2026-10-23, and 630 met
+the conditions above. A review of each match kept 65 of them at
+CoordinateCleaner’s coordinates:</p>
+<ul>
+<li><p>42 where the Google Maps place is a different
+institution;</p></li>
+<li><p>9 where the name is generic or the place is the town
+itself;</p></li>
+<li><p>12 organisations with several sites where the record does not
+name the site;</p></li>
+<li><p>1 large site, a wildlife refuge, where the Google Maps place is
+one point of it;</p></li>
+<li><p>1 where the institution’s own address confirms
+CoordinateCleaner’s point.</p></li>
+</ul>
+<p>For the 39 points whose Google Maps search gave no place, the site
+was looked up in Wikipedia, OpenStreetMap and the institutions’ own
+pages. Of these, 26 lie within 25 km of CoordinateCleaner’s point and
+one could not be identified. Seven are moved. Five stay at
+CoordinateCleaner’s coordinates: an organisation with several sites, one
+whose site no source confirms, and three databases or networks with no
+site of their own.</p>
+<p>A point from another source is confirmed when a Google Maps place
+with the institution’s name lies within 300 m of it, or when it lies
+within 200 m of the OpenStreetMap feature with that name. Points taken
+from OpenStreetMap need the Google Maps check. The Google Maps search
+used the institution’s name with its city and country. When the two
+names share only words of place names, they must also name the same kind
+of institution (university, museum, garden, zoo, herbarium, institute):
+Durban Botanic Gardens shares only “Durban” with the Durban Museum and
+does not confirm it. These checks covered every point of the table and
+confirm 11,899 points. In a hand reading of 100 points confirmed by
+Google Maps, 97 were at the named institution, 2 were unclear and 1 was
+another institution, which was left out. In a hand reading of 99 points
+confirmed by OpenStreetMap alone, 95 were at the named institution, 2 at
+another institution, 1 at another site of the same organisation and 1
+unclear. Of the 99 points confirmed by OpenStreetMap alone where Google
+Maps places the name more than 5 km away, satellite imagery and the
+institutions’ own names showed 12 that are not at the named institution;
+they are listed in <code>data-raw/institution_rejections.csv</code> and
+stay unconfirmed. Of the 12,903 points that neither check confirmed,
+satellite imagery with the map provider’s place labels, read together
+with the named OpenStreetMap features within 1 km, places 2,317 on the
+named institution; they are listed in
+<code>data-raw/institution_imagery.csv</code> and count as confirmed.
+The reading was done by a language model (Claude Opus 5.5). On 100 of
+these points that I had read by hand, it placed none of the 33 I had
+found elsewhere on the institution. For the points it placed within
+about 200 m of the institution, it then read the position of the
+institution’s building or grounds off the image; the 240 points moved
+there and read again as on the institution are confirmed at the new
+place, with the source’s coordinates kept in <code>evidence</code>. Of
+30 of them that I read by hand, 26 were on the institution, 4 could not
+be judged from the image and none was elsewhere. For the points the
+imagery left unclear, and the points within about 200 m whose
+institution it did not find, every named OpenStreetMap feature within
+300 m was fetched and the OpenStreetMap test above applied to it: 138
+points lie within 200 m of a feature of their name. I read each pair of
+names: 113 name the same institution, and all but one, rejected earlier
+after a satellite reading, are confirmed; 18 pairs identify a sub-unit
+on its parent institution’s grounds and are confirmed; Bongil Bongil
+Garden names a private garden in Korora Basin, so its match to Bongil
+Bongil National Park is rejected; the 3 generic names (Butterfly Farm,
+Green Farm and Rose Garden) are confirmed by matching Wikidata
+identifiers and local place evidence; 3 name another institution (such
+as Botanical Survey of India and Forest Survey of India) and are listed
+in <code>data-raw/institution_rejections.csv</code>.</p>
+<p>The other points come from the sources below. The first set is the
+bulk export of GBIF’s Global Registry of Scientific Collections
+(GRSciColl), retrieved on 2026-10-09: 10,002 institutions, of which
+6,085 have coordinates. The five of these that the <code>zero</code>
+test would flag are left out: four are registered within 0.14 degrees of
+(0, 0), although they are in Portugal, Nigeria, Turkey and Taiwan, and
+one has a longitude of exactly 0. Kept, they would mark every record at
+(0, 0) as lying at an institution as well. GRSciColl absorbed the Global
+Registry of Biodiversity Repositories (GRBio) in 2018 and is
+synchronised weekly with Index Herbariorum. GBIF publishes the registry
+through its open API and states no separate licence for it.</p>
+<p>A department, herbarium or garden on its named parent institution’s
+grounds counts as an institution site. Each accepted pair must identify
+that relationship. A park boundary alone supplies insufficient evidence
+for a garden; Booderee’s point is beside the named visitor centre of the
+jointly managed park and gardens. The 22 decisions and their evidence
+are recorded in
+<code>data-raw/institution_review_2026-11-17.csv</code>.</p>
+<p>The institution table includes locations from Wikidata, Wikipedia,
+GeoNames and Botanic Gardens Conservation International (BGCI). The
+<code>source</code> column of
+<code>reference_points(&quot;institution&quot;)</code> identifies the source of
+each point.</p>
+<p>Wikidata (CC0, queried 2026-10-10) supplies coordinates for:</p>
+<ul>
+<li><p>Botanical gardens, natural history museums, zoos, public aquaria
+and herbaria, including items in subclasses of these
+categories.</p></li>
+<li><p>Museums whose main subject or field of work is a natural-history
+discipline, such as geology, paleontology, zoology or botany.</p></li>
+<li><p>Museums in Wikipedia’s English “List of natural history museums”,
+which supplies CoordinateCleaner’s Wikipedia entries, and its Arabic,
+Dutch, Esperanto, French, German and Portuguese counterparts.</p></li>
+</ul>
+<p>The Wikipedia lists contain 2,331 entries (CC BY-SA 4.0, retrieved
+2026-10-11). Entries are matched to Wikidata through their linked
+articles. Entries without an article are matched when a single museum
+item in the same country has the corresponding name and lies within 25
+km of the named town.</p>
+<p>After removing duplicate Wikidata items, these sources provide 7,810
+points: 3,263 botanical gardens, 1,835 museums, 2,609 zoos and aquaria,
+and 103 herbaria. None has zero coordinates.</p>
+<p>Museums without their own Wikidata coordinates are located using the
+place named in the Wikipedia entry. This is either the Wikidata location
+of a linked town or university, checked against the entry’s country, or
+a GeoNames populated place matching the named town (CC BY 4.0). This
+adds 700 points, including 385 from the English list. Entries without a
+town are omitted.</p>
+<p>The three GeoNames locations in CoordinateCleaner’s table come from
+the GeoNames country files (CC BY 4.0).</p>
+<p>BGCI’s <a href="https://tools.bgci.org/map.php">GardenSearch map</a>,
+retrieved for all countries on 2026-10-10, lists 3,765 gardens. Of
+these, 3,653 have coordinates; removing one at zero coordinates leaves
+3,652 points. These are used under the <a href="https://www.bgci.org/terms-and-conditions/">BGCI terms</a>.</p>
+<p>Two further registries were downloaded in full on 2026-10-13:</p>
+<ul>
+<li><p>Index Herbariorum, the New York Botanical Garden’s herbarium
+registry, provides locations for 4,805 herbaria. The table adds the
+1,062 for which GRSciColl lacks coordinates under the same herbarium
+code.</p></li>
+<li><p>The GBIF registry provides coordinates for 2,468 of its 3,639
+publishing organisations. All 2,468 are added.</p></li>
+</ul>
+<p>The remaining institutions with coordinates in CoordinateCleaner’s
+table are located using their name, city and country. An institution is
+already represented if an entry matches its name, its full Index
+Herbariorum name, or an alternative or collection name recorded by
+GRSciColl.</p>
+<p>Each remaining institution is looked up in this order:</p>
+<ol style="list-style-type: decimal">
+<li><p>Wikidata, using its full name or the part before the first
+comma.</p></li>
+<li><p>OpenStreetMap through Nominatim, accepting a result that matches
+at least half the institution’s name words or lies within 25 km of
+CoordinateCleaner’s point.</p></li>
+<li><p>GeoNames, using the city listed by CoordinateCleaner or
+GRSciColl.</p></li>
+</ol>
+<p>When several candidates are returned, the candidate nearest
+CoordinateCleaner’s point is selected. Coordinates come from the
+selected source.</p>
+<p>If these searches find no location, the institution is considered
+represented when an existing point lies within 25 km and matches at
+least 60% of its name words. Otherwise, it is assigned to the populated
+place mentioned in its name or, as a last resort, the populated place in
+its country nearest CoordinateCleaner’s point. These entries have
+<code>source = &quot;CoordinateCleaner list&quot;</code>;
+<code>master_source</code> records how they were located.</p>
+<p>A last step checks the location of every institution of
+CoordinateCleaner’s table against OpenStreetMap. The named OpenStreetMap
+features of institution kinds (universities, colleges, research
+institutes and offices, museums, zoos, aquaria and botanical gardens)
+were retrieved on 2026-10-13 from the Overpass API: 258,691 features. A
+feature is the institution when every distinctive word of one of its
+names occurs in the institution’s name, those words cover at least half
+of the institution’s own distinctive words, and the feature lies within
+25 km of CoordinateCleaner’s point. This finds a feature for 4,818
+institutions. Where CoordinateCleaner’s point lies closer to the feature
+than every point of this table that stands for the institution, the
+feature’s point is added with
+<code>master_source = &quot;OpenStreetMap feature of that name&quot;</code>. This
+adds 1,134 points. OpenStreetMap data are © OpenStreetMap contributors,
+available under the Open Database Licence.</p>
+</div>
+<div id="genus-habitats" class="section level3">
+<h3>Genus habitats</h3>
+<p>The habitat tests <code>sea_nonmarine</code> and
+<code>land_marine</code> use genus classifications from the Interim
+Register of Marine and Nonmarine Genera (IRMNG), supplied as a Darwin
+Core archive dated 2026-10-06 under CC BY 4.0. IRMNG records marine,
+brackish, freshwater and terrestrial flags for each name. Following the
+rule in <code>reference_habitat()</code>, the package classifies 296,474
+genera as nonmarine and 21,891 as exclusively marine, with kingdom used
+to distinguish names.</p>
+<p>The citation is: Rees, T. (compiler) (2026). <em>The Interim Register
+of Marine and Nonmarine Genera</em>. Available from <a href="https://www.irmng.org">irmng.org</a> at VLIZ.</p>
+</div>
+<div id="artificial-hotspots" class="section level3">
+<h3>Artificial hotspots</h3>
+<p>The Artificial Hotspot Occurrence Inventory (AHOI; <a href="https://doi.org/10.1111/jbi.14543">Park, Xie, Thammavong, Tulaiha
+and Feng, 2023</a>) identifies coordinates that recur most often in GBIF
+records and records why they recur. The authors’ <a href="https://doi.org/10.5061/dryad.v41ns1s0p">Dryad deposit</a>,
+released under CC0, supplies 308 points with coordinates: 154 for
+plants, 51 for birds, 51 for insects and 52 for mammals.</p>
+<p>CoordinateCleaner’s bundled <code>aohi</code> table contains 309
+points. The two datasets share 303 points; differences involve a few
+bird locations and one plant latitude, recorded as 42.26° N in
+CoordinateCleaner and 42.20° N in the deposit.</p>
+<p>Scripts in the source repository’s <code>data-raw/</code> directory
+rebuild the layers from their source datasets.</p>
+</div>
+</div>
+<div id="how-the-reference-data-differ-from-coordinatecleaners" class="section level2">
+<h2>How the reference data differ from CoordinateCleaner’s</h2>
+<p>The package’s reference points describe the same places as <a href="https://ropensci.github.io/CoordinateCleaner/">CoordinateCleaner</a>
+3.0.1’s <code>countryref</code> and <code>institutions</code> tables,
+but they are not the same tables. Counts as of 2026-11-17, the date of
+the last institution check:</p>
+<table>
+<colgroup>
+<col width="6%" />
+<col width="29%" />
+<col width="64%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">gazetteer</th>
+<th align="left">CoordinateCleaner</th>
+<th align="left">OccurrenceCleaner</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">capitals</td>
+<td align="left">225 (one per ISO3 code)</td>
+<td align="left">254: 232 Factbook capitals and 22 Natural Earth
+capitals, alternative capitals and dependent-territory capitals more
+than 20 km from a Factbook capital, marked as extension</td>
+</tr>
+<tr class="even">
+<td align="left">country centroids</td>
+<td align="left">660 rows from the CIA World Factbook,
+thematicmapping.org and GEOLocate</td>
+<td align="left">1,585: 1,069 from the same three sources (275 Factbook,
+246 World Borders, 548 GEOLocate) and 516 Natural Earth polygon
+centroids and label points marked as extension</td>
+</tr>
+<tr class="odd">
+<td align="left">province centroids</td>
+<td align="left">4,645 (older Natural Earth admin-1 label points)</td>
+<td align="left">4,594 (Natural Earth 5.1.1 admin-1 label points)</td>
+</tr>
+<tr class="even">
+<td align="left">institutions</td>
+<td align="left">9,773 with coordinates (GRBio, Index Herbariorum, GBIF,
+BGCI, Wikipedia, GeoNames)</td>
+<td align="left">24,365 used by the test: CoordinateCleaner’s 9,773 (573
+moved, 565 of them to their Google Maps place) and 14,592 confirmed
+points of other sources; 10,210 unconfirmed points left out</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><p><strong>Capitals.</strong> Of CoordinateCleaner’s 225 capital
+points, 221 match this package’s Factbook points when rounded to 0.01
+degrees. Rounding shifts their positions by up to 523 m. The remaining
+four reflect Factbook entries that have since changed: Bujumbura to
+Gitega for Burundi; Buenos Aires from 58°40′ W to 58°22′ W, correcting a
+location 27 km west of the city; Melekeok to Ngerulmud for Palau; and a
+1.8 km coordinate adjustment for Rangoon.</p>
+<p>Natural Earth adds alternative and official capitals, including Cape
+Town and Bloemfontein alongside Pretoria, Sucre alongside La Paz,
+Naypyidaw alongside Yangon, and Dodoma alongside Dar es Salaam.
+Selecting <code>extension = FALSE</code> excludes these
+additions.</p></li>
+<li><p><strong>Country centroids.</strong> Of CoordinateCleaner’s 660
+points, 645 match this package’s points exactly. India, Italy and the
+United Kingdom use World Borders coordinates that changed in version
+0.3. GEOLocate no longer returns three points for Macedonia or a point
+for Guinea located at sea at 10° W, 5° N. The remaining eight points lie
+between 5 m and 68 km from the nearest point in this package.</p>
+<p>Natural Earth adds polygon centres, which lie a median of 30 km from
+CoordinateCleaner’s centroids and flag records georeferenced to those
+centres. Selecting <code>extension = FALSE</code> excludes these
+additions.</p></li>
+<li><p><strong>Province centroids.</strong> CoordinateCleaner uses
+Natural Earth administrative label points: 4,566 of its 4,645 rows match
+codes and coordinates in releases 3.3.0, 4.0.0 or 4.1.0. This package
+uses release 5.1.1. All province points therefore carry
+<code>extension = FALSE</code>, since they come from the same
+source.</p>
+<p>Of CoordinateCleaner’s rows, 4,591 match this package’s points
+exactly. Of the remaining 54, 50 lie more than 10 km from any included
+point: 15 use coordinates Natural Earth has since changed, and 39 match
+no tagged release.</p></li>
+<li><p><strong>Institutions.</strong> The institution test uses
+CoordinateCleaner’s 9,773 institution points, 9,200 of them at
+CoordinateCleaner’s coordinates and 573 moved, 565 of them to the Google
+Maps place of the institution (<a href="#institutions">Institutions</a>
+gives the conditions). It also uses 14,592 points of other sources that
+a check has confirmed. A record near a moved or confirmed point is
+flagged here and not by CoordinateCleaner.</p>
+<p>CoordinateCleaner geocoded nearly all its institutions itself. For
+example, it located 641 of its 712 BGCI gardens from names and
+addresses, while this package’s BGCI points have BGCI’s coordinates. A
+confirmed point can therefore mark another building of an institution
+than CoordinateCleaner’s point.
+<code>reference = &quot;CoordinateCleaner&quot;</code> uses CoordinateCleaner’s
+table as it is.</p></li>
+</ul>
+<p>The following example shows how the capital references affect flags
+for records at alternative or official capitals:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">city =</span> <span class="fu">c</span>(<span class="st">&quot;Pretoria&quot;</span>, <span class="st">&quot;Cape Town&quot;</span>, <span class="st">&quot;La Paz&quot;</span>, <span class="st">&quot;Sucre&quot;</span>, <span class="st">&quot;Yangon&quot;</span>, <span class="st">&quot;Naypyidaw&quot;</span>),</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>                <span class="at">species =</span> <span class="st">&quot;a&quot;</span>,</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>                <span class="at">decimalLongitude =</span> <span class="fu">c</span>(<span class="fl">28.19</span>, <span class="fl">18.42</span>, <span class="sc">-</span><span class="fl">68.15</span>, <span class="sc">-</span><span class="fl">65.26</span>, <span class="fl">96.16</span>, <span class="fl">96.13</span>),</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>                <span class="at">decimalLatitude =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">25.75</span>, <span class="sc">-</span><span class="fl">33.92</span>, <span class="sc">-</span><span class="fl">16.50</span>, <span class="sc">-</span><span class="fl">19.04</span>, <span class="fl">16.80</span>, <span class="fl">19.75</span>))</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="fu">data.frame</span>(<span class="at">city =</span> x<span class="sc">$</span>city,</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>           <span class="at">OccurrenceCleaner =</span> <span class="fu">flag_occurrences</span>(x, <span class="at">tests =</span> <span class="st">&quot;capital&quot;</span>)<span class="sc">$</span>flag_capital,</span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a>           <span class="at">CoordinateCleaner =</span> <span class="fu">flag_occurrences</span>(x, <span class="at">tests =</span> <span class="st">&quot;capital&quot;</span>, <span class="at">reference =</span> <span class="st">&quot;CoordinateCleaner&quot;</span>)<span class="sc">$</span>flag_capital)</span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="co">#&gt;        city OccurrenceCleaner CoordinateCleaner</span></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="co">#&gt; 1  Pretoria              TRUE              TRUE</span></span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co">#&gt; 2 Cape Town              TRUE             FALSE</span></span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="co">#&gt; 3    La Paz              TRUE              TRUE</span></span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a><span class="co">#&gt; 4     Sucre              TRUE             FALSE</span></span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a><span class="co">#&gt; 5    Yangon              TRUE              TRUE</span></span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a><span class="co">#&gt; 6 Naypyidaw              TRUE             FALSE</span></span></code></pre></div>
+<p>Cape Town, Sucre and Naypyidaw are flagged only through the Natural
+Earth extension points; Pretoria, La Paz and Yangon under both. Which
+list is right depends on what an error looks like: a herbarium sheet in
+Cape Town georeferenced to the city is as wrong under either reference,
+and only the extension points catch it.</p>
+</div>
+<div id="extension-points" class="section level2">
+<h2>Extension points</h2>
+<p>The capital, country centroid and institution tables also contain
+points from sources CoordinateCleaner does not use, marked
+<code>extension</code> <code>TRUE</code>:</p>
+<ul>
+<li><p>capitals: 22 Natural Earth capitals, alternative capitals and
+capitals of dependent territories that lie more than 20 km from a
+Factbook capital;</p></li>
+<li><p>country centroids: 516 Natural Earth polygon centroids and label
+points;</p></li>
+<li><p>institutions: 7,660 points, the botanical gardens, natural
+history museums, zoos, aquaria and herbaria of Wikidata beyond the
+museums of the English Wikipedia list, and the museums of the Arabic,
+Dutch, Esperanto, French, German and Portuguese lists. A check confirms
+5,671 of them, which the institution test uses; it leaves out the other
+1,989.</p></li>
+</ul>
+<p>The capital and centroid tests use them by default. Passing the rows
+with <code>extension</code> <code>FALSE</code> through
+<code>gazetteers</code> restricts a test to CoordinateCleaner’s sources;
+for the capitals above, that leaves Cape Town, Sucre and Naypyidaw
+unflagged:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>g <span class="ot">&lt;-</span> <span class="fu">reference_points</span>(<span class="st">&quot;capital&quot;</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">data.frame</span>(<span class="at">city =</span> x<span class="sc">$</span>city,</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>           <span class="at">all =</span> <span class="fu">flag_occurrences</span>(x, <span class="at">tests =</span> <span class="st">&quot;capital&quot;</span>)<span class="sc">$</span>flag_capital,</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>           <span class="at">cc_sources =</span> <span class="fu">flag_occurrences</span>(x, <span class="at">tests =</span> <span class="st">&quot;capital&quot;</span>,</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>                                         <span class="at">gazetteers =</span> <span class="fu">list</span>(<span class="at">capital =</span> g[<span class="sc">!</span>g<span class="sc">$</span>extension, ]))<span class="sc">$</span>flag_capital)</span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="co">#&gt;        city  all cc_sources</span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co">#&gt; 1  Pretoria TRUE       TRUE</span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="co">#&gt; 2 Cape Town TRUE      FALSE</span></span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="co">#&gt; 3    La Paz TRUE       TRUE</span></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="co">#&gt; 4     Sucre TRUE      FALSE</span></span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="co">#&gt; 5    Yangon TRUE       TRUE</span></span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a><span class="co">#&gt; 6 Naypyidaw TRUE      FALSE</span></span></code></pre></div>
+</div>
+<div id="land-scale-and-the-sea-test" class="section level2">
+<h2>Land scale and the <code>sea</code> test</h2>
+<p>The <code>sea</code> test flags records outside the land polygons. It
+supports Natural Earth land polygons at scales of 1:110 million, 1:50
+million and 1:10 million. OccurrenceCleaner uses 1:10 million by
+default. This finer coastline is an addition for coastal and island
+records: the 1:110 million layer omits the Azores and Reunion. With
+<code>reference = &quot;CoordinateCleaner&quot;</code>, the default is 1:110
+million, matching <code>cc_sea()</code>; <code>land_scale = 50</code>
+matches the layer of <code>clean_coordinates()</code>. An explicit
+<code>land_scale</code> overrides either default. All three layers are
+bundled with the package. The 1:10 million layer includes Natural
+Earth’s fictitious Null Island at (0, 0); the <code>zero</code> test
+flags that location.</p>
+<p>The coarse 1:110 million layer smooths the coast and drops small
+islands; the 1:50 million layer follows the coast more closely. A grid
+of points over Denmark and the western Baltic shows where the two
+disagree:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>g <span class="ot">&lt;-</span> <span class="fu">expand.grid</span>(<span class="at">decimalLongitude =</span> <span class="fu">seq</span>(<span class="fl">7.5</span>, <span class="fl">15.5</span>, <span class="at">by =</span> <span class="fl">0.05</span>),</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>                 <span class="at">decimalLatitude =</span> <span class="fu">seq</span>(<span class="dv">54</span>, <span class="dv">58</span>, <span class="at">by =</span> <span class="fl">0.05</span>))</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>g<span class="sc">$</span>species <span class="ot">&lt;-</span> <span class="st">&quot;a&quot;</span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>s110 <span class="ot">&lt;-</span> <span class="fu">flag_occurrences</span>(g, <span class="at">tests =</span> <span class="st">&quot;sea&quot;</span>, <span class="at">land_scale =</span> <span class="dv">110</span>)<span class="sc">$</span>flag_sea</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>s50 <span class="ot">&lt;-</span> <span class="fu">flag_occurrences</span>(g, <span class="at">tests =</span> <span class="st">&quot;sea&quot;</span>, <span class="at">land_scale =</span> <span class="dv">50</span>)<span class="sc">$</span>flag_sea</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>g<span class="sc">$</span>verdict <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(s110 <span class="sc">&amp;</span> s50, <span class="st">&quot;sea at both&quot;</span>, <span class="fu">ifelse</span>(<span class="sc">!</span>s110 <span class="sc">&amp;</span> <span class="sc">!</span>s50, <span class="st">&quot;land at both&quot;</span>,</span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>                    <span class="fu">ifelse</span>(s110, <span class="st">&quot;sea at 1:110 million only&quot;</span>, <span class="st">&quot;sea at 1:50 million only&quot;</span>)))</span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="fu">table</span>(g<span class="sc">$</span>verdict)</span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="co">#&gt;              land at both sea at 1:110 million only  sea at 1:50 million only </span></span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="co">#&gt;                      5765                       519                       783 </span></span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a><span class="co">#&gt;               sea at both </span></span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a><span class="co">#&gt;                      5974</span></span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="fu">ggplot</span>(g, <span class="fu">aes</span>(decimalLongitude, decimalLatitude, <span class="at">fill =</span> verdict)) <span class="sc">+</span></span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>  <span class="fu">geom_tile</span>() <span class="sc">+</span></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">`</span><span class="at">land at both</span><span class="st">`</span> <span class="ot">=</span> <span class="st">&quot;#C8B88A&quot;</span>, <span class="st">`</span><span class="at">sea at both</span><span class="st">`</span> <span class="ot">=</span> <span class="st">&quot;#A9C7E0&quot;</span>,</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>                               <span class="st">`</span><span class="at">sea at 1:110 million only</span><span class="st">`</span> <span class="ot">=</span> <span class="st">&quot;#C0392B&quot;</span>, <span class="st">`</span><span class="at">sea at 1:50 million only</span><span class="st">`</span> <span class="ot">=</span> <span class="st">&quot;#2C3E50&quot;</span>)) <span class="sc">+</span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>  <span class="fu">coord_quickmap</span>(<span class="at">expand =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;longitude&quot;</span>, <span class="at">y =</span> <span class="st">&quot;latitude&quot;</span>, <span class="at">fill =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">17</span>) <span class="sc">+</span></span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">&quot;bottom&quot;</span>, <span class="at">legend.direction =</span> <span class="st">&quot;vertical&quot;</span>) <span class="sc">+</span></span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">panel.background =</span> <span class="fu">element_rect</span>(<span class="at">fill =</span> <span class="st">&quot;transparent&quot;</span>, <span class="at">colour =</span> <span class="cn">NA</span>),</span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a>        <span class="at">plot.background =</span> <span class="fu">element_rect</span>(<span class="at">fill =</span> <span class="st">&quot;transparent&quot;</span>, <span class="at">colour =</span> <span class="cn">NA</span>))</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+<p>On this grid the two scales disagree for 10 % of the points, all of
+them along the coast. At 1:110 million Funen, Lolland, Falster, Rügen
+and Bornholm are missing, so records on them are flagged as at sea
+(red); the coarse 1:110 million coastline also reaches out into the
+water, so records in a strip of coastal water count as on land there and
+are flagged only at 1:50 million (dark). For coastal and island taxa the
+scale therefore changes a share of the <code>sea</code> flags large
+enough to see in a tally. The 1:10 million layer is the most detailed of
+the three:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">flag_occurrences</span>(x, <span class="at">tests =</span> <span class="st">&quot;sea&quot;</span>, <span class="at">land_scale =</span> <span class="dv">10</span>)</span></code></pre></div>
+</div>
+<div id="buffers" class="section level2">
+<h2>Buffers</h2>
+<p>The buffers are the other half of every proximity test. They default
+to <a href="https://ropensci.github.io/CoordinateCleaner/">CoordinateCleaner</a>’s
+(10 km for capitals, 1 km for centroids and the GBIF headquarters, 100 m
+for institutions, 0.5 degrees around (0, 0)) and are changed per
+test:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">species =</span> <span class="st">&quot;a&quot;</span>, <span class="at">decimalLongitude =</span> <span class="fu">c</span>(<span class="fl">16.37</span>, <span class="fl">16.45</span>), <span class="at">decimalLatitude =</span> <span class="fu">c</span>(<span class="fl">48.21</span>, <span class="fl">48.21</span>))</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="fu">flag_occurrences</span>(x, <span class="at">tests =</span> <span class="st">&quot;capital&quot;</span>)<span class="sc">$</span>flag_capital</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="co">#&gt; [1] TRUE TRUE</span></span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="fu">flag_occurrences</span>(x, <span class="at">tests =</span> <span class="st">&quot;capital&quot;</span>, <span class="at">buffers =</span> <span class="fu">list</span>(<span class="at">capital =</span> <span class="dv">2000</span>))<span class="sc">$</span>flag_capital</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="co">#&gt; [1]  TRUE FALSE</span></span></code></pre></div>
+<p>A buffer of 2 km for capitals keeps records from the outer districts
+of a capital while still removing those placed at the city’s
+coordinates. The 0.5-degree zero buffer is in degrees, the others in
+metres.</p>
+</div>
+<div id="recording-the-reference" class="section level2">
+<h2>Recording the reference</h2>
+<p>Every flagged data frame carries the reference that produced it, with
+the version of each layer. The printed object shows the short form;
+<code>flag_reference()</code> returns the full label, which names every
+layer with its version, snapshot date or page revision:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">flag_occurrences</span>(x, <span class="at">tests =</span> <span class="fu">c</span>(<span class="st">&quot;capital&quot;</span>, <span class="st">&quot;sea&quot;</span>), <span class="at">land_scale =</span> <span class="dv">50</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>f</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="co">#&gt; &lt;occ_flags&gt; 2 records, 2 tests, reference OccurrenceCleaner 0.3.0, land 50</span></span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="co">#&gt;   species decimalLongitude decimalLatitude flags flagged_by</span></span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a><span class="co">#&gt; 1       a            16.37           48.21     8    capital</span></span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a><span class="co">#&gt; 2       a            16.45           48.21     8    capital</span></span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a><span class="fu">attr</span>(f, <span class="st">&quot;occ_layout_version&quot;</span>)</span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a><span class="co">#&gt; [1] 4</span></span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="fu">flag_reference</span>(f)</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="co">#&gt; [1] &quot;OccurrenceCleaner 0.3.0 (land 50; land_110 4.1.0, land_50 4.1.0, land_10 5.1.1, countries_50 5.1.1, urban_50 4.1.0, places_10 5.1.2, admin0_10 5.1.1, admin1_10 5.1.1, factbook factbook.json 144d6977b2b01ac1cbd220de754c0a005616760b, world_borders 0.3 (2008-07-30), geolocate 2026-10-11, institutions 2026-10-09, institutions_wikidata 2026-10-10, institutions_wikipedia en revision 1376233148; de revision 267938927; fr revision 240149609; nl revision 69876533; pt revision 71307420; ar revision 76691072; eo revision 9165115, institutions_geonames 2026-10-10, institutions_bgci 2026-10-10, institutions_index_herbariorum 2026-10-13, institutions_gbif_registry 2026-10-13, institutions_coordinatecleaner_list 3.0.1, institutions_openstreetmap 2026-10-13, institutions_status 2026-11-17, aohi 2022-10-10, habitat 2026-10-06)&quot;</span></span></code></pre></div>
+<p><code>reference = &quot;CoordinateCleaner&quot;</code> stamps the installed <a href="https://ropensci.github.io/CoordinateCleaner/">CoordinateCleaner</a>
+version instead. For streamed input the same label is written to the
+output directory, and a rerun into that directory with a different
+reference, land scale, set of tests or layout stops with an error, so
+one output directory never mixes flags from two references.</p>
+</div>
+<div id="choosing-a-reference" class="section level2">
+<h2>Choosing a reference</h2>
+<ul>
+<li><p><code>reference = &quot;OccurrenceCleaner&quot;</code> (the default) needs
+no other package, has a version and checksum for every layer, and uses
+current Natural Earth, GRSciColl, Wikidata, Wikipedia, GeoNames, BGCI,
+Index Herbariorum, GBIF registry and OpenStreetMap data.</p></li>
+<li><p>Set <code>reference = &quot;CoordinateCleaner&quot;</code> to use <a href="https://ropensci.github.io/CoordinateCleaner/">CoordinateCleaner</a>’s
+own reference tables, for example to compare with a published analysis
+that used it. This requires CoordinateCleaner to be installed and
+reproduces its flags subject to the differences documented in <a href="coordinatecleaner.html">Compatibility with CoordinateCleaner</a>.
+The polygon tests also need <a href="https://docs.ropensci.org/rnaturalearth/">rnaturalearth</a>, which
+downloads the Natural Earth layers at run time as CoordinateCleaner
+does.</p></li>
+</ul>
+<p>Both references use the same buffers and the same geodesic distance,
+so the difference between them is in the points and polygons only.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

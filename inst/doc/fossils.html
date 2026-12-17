@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Cleaning fossil records</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Cleaning fossil records</h1>
+
+
+
+<p>Fossil occurrences, such as those downloaded from the Paleobiology
+Database (PBDB), can carry the same coordinate errors as modern records,
+and they have one more field to check: the age of the record, given as a
+range in million years (Ma). This article flags a small fossil table
+with the coordinate tests and the age test <code>age_equal</code>,
+filters records by the width of their age range, tests a larger table
+for outliers within a taxon, and exports the kept records to PyRate. <a href="OccurrenceCleaner.html">Get started</a> covers installation; the
+comparison with <a href="https://ropensci.github.io/CoordinateCleaner/">CoordinateCleaner</a>
+at the end also needs that package installed.</p>
+<ol style="list-style-type: decimal">
+<li><p><strong>Flag</strong> a fossil table with
+<code>flag_occurrences()</code>.</p></li>
+<li><p><strong>Filter</strong> out flagged records, using
+<code>keep_unflagged()</code>.</p></li>
+<li><p><strong>Filter</strong> by the width of the age range, counting
+each group with <code>tally_flags()</code>.</p></li>
+<li><p><strong>Test</strong> each taxon for outliers in age and
+space.</p></li>
+<li><p><strong>Export</strong> the kept records with
+<code>export_pyrate()</code>.</p></li>
+</ol>
+<div id="a-small-fossil-table" class="section level2">
+<h2>A small fossil table</h2>
+<p>PBDB uses <code>accepted_name</code> for taxon names,
+<code>lng</code> and <code>lat</code> for coordinates, and
+<code>cc</code> for two-letter country codes. The columns
+<code>min_ma</code> and <code>max_ma</code> give the youngest and oldest
+possible ages in millions of years before the present.</p>
+<p>The example below contains nine synthetic records, each built for one
+case; the cases are explained beside the flags they produce. Records 1
+and 9 are the controls: a minimum age below the maximum age, a span
+under 4 million years, and coordinates in Wyoming that match their
+country code <code>US</code>. Records 7 and 8 have the country code
+<code>DE</code>; their coordinates are missing in the table and set in
+the next chunk:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(OccurrenceCleaner)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>fos <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>  <span class="at">occurrence_no =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">9</span>,</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>  <span class="at">accepted_name =</span> <span class="fu">c</span>(<span class="st">&quot;Coryphodon&quot;</span>, <span class="st">&quot;Coryphodon&quot;</span>, <span class="st">&quot;Hyracotherium&quot;</span>, <span class="st">&quot;Hyracotherium&quot;</span>,</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>                    <span class="st">&quot;Hyracotherium&quot;</span>, <span class="st">&quot;Mesonyx&quot;</span>, <span class="st">&quot;Mesonyx&quot;</span>, <span class="st">&quot;Mesonyx&quot;</span>, <span class="st">&quot;Uintatherium&quot;</span>),</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>  <span class="at">lng =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">108.52</span>, <span class="sc">-</span><span class="fl">108.40</span>, <span class="sc">-</span><span class="fl">108.71</span>, <span class="sc">-</span><span class="fl">107.95</span>, <span class="sc">-</span><span class="fl">108.10</span>, <span class="dv">0</span>, <span class="cn">NA</span>, <span class="cn">NA</span>, <span class="sc">-</span><span class="fl">109.03</span>),</span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>  <span class="at">lat =</span> <span class="fu">c</span>(<span class="fl">44.31</span>, <span class="fl">44.05</span>, <span class="fl">43.92</span>, <span class="fl">44.60</span>, <span class="fl">44.40</span>, <span class="dv">0</span>, <span class="cn">NA</span>, <span class="cn">NA</span>, <span class="fl">41.62</span>),</span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a>  <span class="at">cc =</span> <span class="fu">c</span>(<span class="st">&quot;US&quot;</span>, <span class="st">&quot;US&quot;</span>, <span class="st">&quot;US&quot;</span>, <span class="st">&quot;US&quot;</span>, <span class="st">&quot;US&quot;</span>, <span class="st">&quot;US&quot;</span>, <span class="st">&quot;DE&quot;</span>, <span class="st">&quot;DE&quot;</span>, <span class="st">&quot;US&quot;</span>),</span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a>  <span class="at">min_ma =</span> <span class="fu">c</span>(<span class="fl">53.0</span>, <span class="fl">55.8</span>, <span class="fl">56.0</span>, <span class="fl">23.0</span>, <span class="cn">NA</span>, <span class="fl">48.6</span>, <span class="fl">47.8</span>, <span class="fl">47.8</span>, <span class="fl">46.2</span>),</span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a>  <span class="at">max_ma =</span> <span class="fu">c</span>(<span class="fl">56.0</span>, <span class="fl">55.8</span>, <span class="fl">52.5</span>, <span class="fl">66.0</span>, <span class="fl">54.0</span>, <span class="fl">50.2</span>, <span class="fl">49.0</span>, <span class="fl">49.0</span>, <span class="fl">48.6</span>))</span></code></pre></div>
+<p>Records 7 and 8 are placed relative to the centroid of Germany in the
+package’s reference points, so their distance to it is known: record 7
+sits on the point, record 8 lies 0.027 degrees of latitude (about 3 km)
+north of it. Their ages are ordered, with a span of 1.2 million
+years.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>cen <span class="ot">&lt;-</span> <span class="fu">reference_points</span>(<span class="st">&quot;centroid&quot;</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>de <span class="ot">&lt;-</span> cen[cen<span class="sc">$</span>key <span class="sc">==</span> <span class="st">&quot;ne:DEU&quot;</span> <span class="sc">&amp;</span> cen<span class="sc">$</span>method <span class="sc">==</span> <span class="st">&quot;polygon centroid&quot;</span>, ]</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>de[, <span class="fu">c</span>(<span class="st">&quot;name&quot;</span>, <span class="st">&quot;method&quot;</span>, <span class="st">&quot;lon&quot;</span>, <span class="st">&quot;lat&quot;</span>)]</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="co">#&gt;        name           method      lon      lat</span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="co">#&gt; 380 Germany polygon centroid 10.36071 51.05001</span></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>fos[<span class="dv">7</span><span class="sc">:</span><span class="dv">8</span>, <span class="st">&quot;lng&quot;</span>] <span class="ot">&lt;-</span> de<span class="sc">$</span>lon</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>fos[<span class="dv">7</span><span class="sc">:</span><span class="dv">8</span>, <span class="st">&quot;lat&quot;</span>] <span class="ot">&lt;-</span> de<span class="sc">$</span>lat <span class="sc">+</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.027</span>)</span></code></pre></div>
+</div>
+<div id="flagging" class="section level2">
+<h2>Flagging</h2>
+<p><code>occ_columns()</code> maps the PBDB names onto the fields the
+tests read. The coordinate tests are the record tests of <a href="https://ropensci.github.io/CoordinateCleaner/reference/clean_fossils.html"><code>clean_fossils()</code></a>
+in CoordinateCleaner; <code>age_equal</code> is its
+<code>agesequal</code> test, and the country check runs too because the
+table has country codes:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>cols <span class="ot">&lt;-</span> <span class="fu">occ_columns</span>(<span class="at">lon =</span> <span class="st">&quot;lng&quot;</span>, <span class="at">lat =</span> <span class="st">&quot;lat&quot;</span>, <span class="at">species =</span> <span class="st">&quot;accepted_name&quot;</span>,</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>                    <span class="at">country =</span> <span class="st">&quot;cc&quot;</span>, <span class="at">id =</span> <span class="st">&quot;occurrence_no&quot;</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>tests <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;invalid&quot;</span>, <span class="st">&quot;zero&quot;</span>, <span class="st">&quot;equal&quot;</span>, <span class="st">&quot;centroid&quot;</span>, <span class="st">&quot;institution&quot;</span>,</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>           <span class="st">&quot;gbif_headquarters&quot;</span>, <span class="st">&quot;country_mismatch&quot;</span>, <span class="st">&quot;age_equal&quot;</span>)</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">flag_occurrences</span>(fos, <span class="at">tests =</span> tests, <span class="at">columns =</span> cols)</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>f[, <span class="fu">c</span>(<span class="st">&quot;occurrence_no&quot;</span>, <span class="st">&quot;accepted_name&quot;</span>, <span class="st">&quot;min_ma&quot;</span>, <span class="st">&quot;max_ma&quot;</span>, <span class="st">&quot;flags&quot;</span>)]</span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co">#&gt; &lt;occ_flags&gt; 9 records, 8 tests, reference OccurrenceCleaner 0.3.0, land 10</span></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="co">#&gt;   occurrence_no accepted_name min_ma max_ma  flags                  flagged_by</span></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="co">#&gt; 1             1    Coryphodon   53.0   56.0      0                            </span></span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co">#&gt; 2             2    Coryphodon   55.8   55.8 524288                   age_equal</span></span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="co">#&gt; 3             3 Hyracotherium   56.0   52.5 524288                   age_equal</span></span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a><span class="co">#&gt; 4             4 Hyracotherium   23.0   66.0      0                            </span></span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a><span class="co">#&gt; 5             5 Hyracotherium     NA   54.0      0                            </span></span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a><span class="co">#&gt; 6             6       Mesonyx   48.6   50.2    518 zero,equal,country_mismatch</span></span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a><span class="co">#&gt; 7             7       Mesonyx   47.8   49.0     16                    centroid</span></span>
+<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a><span class="co">#&gt; 8             8       Mesonyx   47.8   49.0      0                            </span></span>
+<span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a><span class="co">#&gt; 9             9  Uintatherium   46.2   48.6      0</span></span></code></pre></div>
+<p><code>age_equal</code> flags a record whose minimum age is equal to
+or greater than its maximum age. Record 2 has equal minimum and maximum
+ages and record 3 has them reversed, so both are flagged. A zero-width
+range can come from one age copied into both fields, and an inverted one
+from swapped fields, but the flag only records the comparison; such
+records need a look at their source before they are corrected or
+dropped. Record 5 is missing its minimum age, so this test cannot
+compare its ages and leaves it unflagged. Record 4 spans 43 million
+years; no test flags a wide range on its own, and the section on
+filtering by age range comes back to it.</p>
+<p>Record 6 has both coordinates set to zero and fails
+<code>zero</code>, <code>equal</code> and <code>country_mismatch</code>,
+since (0, 0) lies in the Gulf of Guinea. Record 7 fails
+<code>centroid</code>: it lies within the default 1 km of the centroid
+of Germany. Record 8, 3 km from it, passes.</p>
+</div>
+<div id="filtering-records" class="section level2">
+<h2>Filtering records</h2>
+<p><code>keep_unflagged()</code> keeps the records that no test in
+<code>tests</code> flags. It also checks that every named test was run
+on the flagged table, and stops with an error if one was not. The later
+sections reuse this rule as <code>rule</code>:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>rule <span class="ot">&lt;-</span> tests</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>kept <span class="ot">&lt;-</span> <span class="fu">keep_unflagged</span>(f, rule)</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>kept[, <span class="fu">c</span>(<span class="st">&quot;occurrence_no&quot;</span>, <span class="st">&quot;accepted_name&quot;</span>, <span class="st">&quot;min_ma&quot;</span>, <span class="st">&quot;max_ma&quot;</span>)]</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co">#&gt;   occurrence_no accepted_name min_ma max_ma</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">#&gt; 1             1    Coryphodon   53.0   56.0</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="co">#&gt; 4             4 Hyracotherium   23.0   66.0</span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co">#&gt; 5             5 Hyracotherium     NA   54.0</span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="co">#&gt; 8             8       Mesonyx   47.8   49.0</span></span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="co">#&gt; 9             9  Uintatherium   46.2   48.6</span></span></code></pre></div>
+<p>Record 5 stays because <code>age_equal</code> cannot compare a
+missing age, so the record carries no flag. A study that needs both ages
+adds <code>!is.na(f$min_ma) &amp; !is.na(f$max_ma)</code> to the
+selection.</p>
+</div>
+<div id="a-wider-centroid-buffer" class="section level2">
+<h2>A wider centroid buffer</h2>
+<p>OccurrenceCleaner uses default buffers of 1 km around centroids and
+100 m around institutions. You can change these with
+<code>buffers</code>.</p>
+<p>Fossil localities can be georeferenced coarsely, so a collection
+placed a few kilometres from a country centroid may have been assigned
+the country-centroid coordinates. A wider buffer catches such records,
+at the cost of flagging any correct locality within the same distance.
+With a 5 km buffer, chosen here to reach record 8, both records near the
+centroid of Germany are flagged:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>f5 <span class="ot">&lt;-</span> <span class="fu">flag_occurrences</span>(fos, <span class="at">tests =</span> tests, <span class="at">columns =</span> cols,</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>                       <span class="at">buffers =</span> <span class="fu">list</span>(<span class="at">centroid =</span> <span class="dv">5000</span>))</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="fu">data.frame</span>(<span class="at">occurrence_no =</span> fos<span class="sc">$</span>occurrence_no,</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>           <span class="at">centroid_1km =</span> f<span class="sc">$</span>flag_centroid, <span class="at">centroid_5km =</span> f5<span class="sc">$</span>flag_centroid)</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="co">#&gt;   occurrence_no centroid_1km centroid_5km</span></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="co">#&gt; 1             1        FALSE        FALSE</span></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="co">#&gt; 2             2        FALSE        FALSE</span></span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="co">#&gt; 3             3        FALSE        FALSE</span></span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="co">#&gt; 4             4        FALSE        FALSE</span></span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="co">#&gt; 5             5        FALSE        FALSE</span></span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="co">#&gt; 6             6        FALSE        FALSE</span></span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a><span class="co">#&gt; 7             7         TRUE         TRUE</span></span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a><span class="co">#&gt; 8             8        FALSE         TRUE</span></span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a><span class="co">#&gt; 9             9        FALSE        FALSE</span></span></code></pre></div>
+<p>These defaults differ from those in CoordinateCleaner. In version
+3.0.1, <a href="https://ropensci.github.io/CoordinateCleaner/reference/clean_fossils.html"><code>clean_fossils()</code></a>
+applies its defaults <code>centroids_rad = 0.05</code> and
+<code>inst_rad = 0.001</code> as radii in metres, so its centroid and
+institution tests flag only records within 5 cm and 1 mm of a reference
+point.</p>
+</div>
+<div id="filtering-by-age-range" class="section level2">
+<h2>Filtering by age range</h2>
+<p>Calculate the width of each record’s age range as
+<code>max_ma - min_ma</code>. Use <code>tally_flags()</code> to count
+flagged and retained records in each age-range group:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>f<span class="sc">$</span>age_range <span class="ot">&lt;-</span> f<span class="sc">$</span>max_ma <span class="sc">-</span> f<span class="sc">$</span>min_ma</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="fu">tally_flags</span>(f, <span class="at">bins =</span> <span class="fu">list</span>(<span class="at">age_range =</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">15</span>)), <span class="at">rules =</span> <span class="fu">list</span>(<span class="at">all =</span> rule))</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="co">#&gt; &lt;occ_tally&gt; 9 records in 3 groups of age_range_bin, rules: all</span></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co">#&gt;  age_range_bin n removed_all kept_all</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="co">#&gt;             &lt;5 7           4        3</span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="co">#&gt;           &gt;=15 1           0        1</span></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co">#&gt;        missing 1           0        1</span></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="co">#&gt; # summary() for the share each test flags</span></span></code></pre></div>
+<p>Record 4 has an age range of 43 Ma and is the only record above 15
+Ma. To retain unflagged records with an age range of at most 15 Ma,
+apply the limit to the kept records; <code>which()</code> also drops
+records without an age range:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>kept15 <span class="ot">&lt;-</span> <span class="fu">keep_unflagged</span>(f, rule)</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>kept15 <span class="ot">&lt;-</span> kept15[<span class="fu">which</span>(kept15<span class="sc">$</span>age_range <span class="sc">&lt;=</span> <span class="dv">15</span>), ]</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>kept15<span class="sc">$</span>occurrence_no</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="co">#&gt; [1] 1 8 9</span></span></code></pre></div>
+<p>The 15 Ma limit is illustrative; choose a limit appropriate for your
+study. You can change it without rerunning the flagging tests.</p>
+<p>For comparison, CoordinateCleaner provides this filter through <a href="https://ropensci.github.io/CoordinateCleaner/reference/cf_range.html"><code>cf_range()</code></a>
+with <code>method = &quot;time&quot;</code>, which flags age ranges wider than
+<code>max_range</code> Ma.</p>
+</div>
+<div id="outliers-within-a-taxon" class="section level2">
+<h2>Outliers within a taxon</h2>
+<p>Three tests compare each record with others in the same taxon. Here,
+taxa are the genera in <code>accepted_name</code>:</p>
+<ul>
+<li><p><code>age_range_outlier</code> identifies unusually wide age
+ranges.</p></li>
+<li><p><code>age_outlier</code> identifies unusual ages.</p></li>
+<li><p><code>spatiotemporal_outlier</code> identifies unusual
+combinations of location and age.</p></li>
+</ul>
+<p>The tests use an upper threshold calculated within each taxon: the
+75th percentile plus <code>mltpl</code> times the interquartile range,
+with <code>mltpl = 5</code> by default. Each test applies this threshold
+to its own measure of difference. Taxa need at least seven records to be
+tested.</p>
+<p>The two tests that use ages, <code>age_outlier</code> and
+<code>spatiotemporal_outlier</code>, sample one age from each record’s
+range. They repeat this five times and flag records identified in a
+majority of runs. Sampling uses a seed for each taxon, making the
+results reproducible. You can change the seed through
+<code>settings</code>.</p>
+<p>Generate 600 synthetic records with PBDB column names. Locations fall
+within a region of Wyoming, ages span 46 to 60 Ma, and age ranges are 1
+to 4 Ma wide. Genera are assigned independently of location and age.</p>
+<p>Then give 20 records a broad age range of 23 to 66 Ma and five
+records an age range of 99 to 101 Ma. The <code>injected_case</code>
+column labels these changes; unchanged records are labelled
+<code>background</code>.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">5</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">600</span></span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>big <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>  <span class="at">occurrence_no =</span> <span class="dv">100</span> <span class="sc">+</span> <span class="fu">seq_len</span>(n),</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>  <span class="at">accepted_name =</span> <span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;Coryphodon&quot;</span>, <span class="st">&quot;Hyracotherium&quot;</span>, <span class="st">&quot;Mesonyx&quot;</span>), n, <span class="cn">TRUE</span>),</span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>  <span class="at">lng =</span> <span class="fu">round</span>(<span class="fu">runif</span>(n, <span class="sc">-</span><span class="dv">110</span>, <span class="sc">-</span><span class="dv">106</span>), <span class="dv">3</span>), <span class="at">lat =</span> <span class="fu">round</span>(<span class="fu">runif</span>(n, <span class="dv">42</span>, <span class="dv">46</span>), <span class="dv">3</span>),</span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a>  <span class="at">cc =</span> <span class="st">&quot;US&quot;</span>, <span class="at">min_ma =</span> <span class="fu">round</span>(<span class="fu">runif</span>(n, <span class="dv">46</span>, <span class="dv">56</span>), <span class="dv">1</span>), <span class="at">injected_case =</span> <span class="st">&quot;background&quot;</span>)</span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a>big<span class="sc">$</span>max_ma <span class="ot">&lt;-</span> big<span class="sc">$</span>min_ma <span class="sc">+</span> <span class="fu">round</span>(<span class="fu">runif</span>(n, <span class="dv">1</span>, <span class="dv">4</span>), <span class="dv">1</span>)</span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a>i <span class="ot">&lt;-</span> <span class="fu">sample</span>(n, <span class="dv">25</span>)</span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a>big[i[<span class="dv">1</span><span class="sc">:</span><span class="dv">20</span>], <span class="fu">c</span>(<span class="st">&quot;min_ma&quot;</span>, <span class="st">&quot;max_ma&quot;</span>, <span class="st">&quot;injected_case&quot;</span>)] <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="dv">23</span>, <span class="dv">66</span>, <span class="st">&quot;broad_range&quot;</span>)</span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a>big[i[<span class="dv">21</span><span class="sc">:</span><span class="dv">25</span>], <span class="fu">c</span>(<span class="st">&quot;min_ma&quot;</span>, <span class="st">&quot;max_ma&quot;</span>, <span class="st">&quot;injected_case&quot;</span>)] <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="dv">99</span>, <span class="dv">101</span>, <span class="st">&quot;far_age&quot;</span>)</span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a><span class="fu">table</span>(big<span class="sc">$</span>injected_case)</span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a><span class="co">#&gt;  background broad_range     far_age </span></span>
+<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a><span class="co">#&gt;         575          20           5</span></span></code></pre></div>
+<p>Run the outlier tests alongside the coordinate and age tests to
+collect their flags in one table:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>otests <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;age_range_outlier&quot;</span>, <span class="st">&quot;age_outlier&quot;</span>, <span class="st">&quot;spatiotemporal_outlier&quot;</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>g <span class="ot">&lt;-</span> <span class="fu">flag_occurrences</span>(big, <span class="at">tests =</span> <span class="fu">c</span>(tests, otests), <span class="at">columns =</span> cols)</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="fu">aggregate</span>(<span class="fu">as.data.frame</span>(g)[<span class="fu">paste0</span>(<span class="st">&quot;flag_&quot;</span>, otests)],</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>          <span class="at">by =</span> <span class="fu">list</span>(<span class="at">injected_case =</span> g<span class="sc">$</span>injected_case), <span class="at">FUN =</span> sum)</span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a><span class="co">#&gt;   injected_case flag_age_range_outlier flag_age_outlier</span></span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a><span class="co">#&gt; 1    background                      0                0</span></span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a><span class="co">#&gt; 2   broad_range                     20                7</span></span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a><span class="co">#&gt; 3       far_age                      0                5</span></span>
+<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a><span class="co">#&gt;   flag_spatiotemporal_outlier</span></span>
+<span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a><span class="co">#&gt; 1                           0</span></span>
+<span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a><span class="co">#&gt; 2                           0</span></span>
+<span id="cb9-12"><a href="#cb9-12" tabindex="-1"></a><span class="co">#&gt; 3                           4</span></span></code></pre></div>
+<p>The range test flags all 20 broad-range records. The age test flags
+seven broad-range records and all five records near 100 Ma. The
+spatiotemporal test flags four of the five records near 100 Ma. All
+three tests leave the background records unflagged.</p>
+<p>You can adjust the tests through <code>settings</code>. The call
+below lowers <code>mltpl</code> to 2 for the range test and changes the
+age test’s seed to 7:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>g2 <span class="ot">&lt;-</span> <span class="fu">flag_occurrences</span>(big, <span class="at">tests =</span> otests, <span class="at">columns =</span> cols,</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>                       <span class="at">settings =</span> <span class="fu">list</span>(<span class="at">age_range_outlier =</span> <span class="fu">list</span>(<span class="at">mltpl =</span> <span class="dv">2</span>),</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>                                       <span class="at">age_outlier =</span> <span class="fu">list</span>(<span class="at">seed =</span> <span class="dv">7</span>)))</span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a><span class="fu">colSums</span>(<span class="fu">as.data.frame</span>(g2)[<span class="fu">paste0</span>(<span class="st">&quot;flag_&quot;</span>, otests)])</span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a><span class="co">#&gt;      flag_age_range_outlier            flag_age_outlier </span></span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a><span class="co">#&gt;                          20                          14 </span></span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a><span class="co">#&gt; flag_spatiotemporal_outlier </span></span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a><span class="co">#&gt;                           4</span></span></code></pre></div>
+<p>The range test still flags the same 20 records: their 43 Ma ranges
+exceed the threshold under both settings. Changing the age test’s seed
+gives 14 flagged records, compared with 12 under the default seed.</p>
+</div>
+<div id="export-to-pyrate" class="section level2">
+<h2>Export to PyRate</h2>
+<p>PyRate (Silvestro et al. <a href="https://doi.org/10.1093/sysbio/syu006">2014</a>) estimates
+speciation and extinction rates from fossil occurrences. Select the
+records from <code>g</code> that are not flagged by any of the tests run
+and have an age range of at most 15 Ma:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>g<span class="sc">$</span>age_range <span class="ot">&lt;-</span> g<span class="sc">$</span>max_ma <span class="sc">-</span> g<span class="sc">$</span>min_ma</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>final <span class="ot">&lt;-</span> <span class="fu">keep_unflagged</span>(g)</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>final <span class="ot">&lt;-</span> final[<span class="fu">which</span>(final<span class="sc">$</span>age_range <span class="sc">&lt;=</span> <span class="dv">15</span>), ]</span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a><span class="fu">nrow</span>(final)</span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a><span class="co">#&gt; [1] 575</span></span></code></pre></div>
+<p><code>export_pyrate()</code> writes them in PyRate’s input format:
+one array of ages per taxon, an extra age of 0 for extant taxa, and
+replicates of ages drawn from each record’s range.</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>paths <span class="ot">&lt;-</span> <span class="fu">export_pyrate</span>(final, <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;wyoming&quot;</span>), <span class="at">status =</span> <span class="st">&quot;extinct&quot;</span>,</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>                       <span class="at">columns =</span> cols, <span class="at">replicates =</span> <span class="dv">3</span>, <span class="at">seed =</span> <span class="dv">1</span>)</span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a><span class="fu">basename</span>(paths)</span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a><span class="co">#&gt; [1] &quot;wyoming_PyRate.py&quot;     &quot;wyoming_TaxonList.txt&quot;</span></span></code></pre></div>
+<p>The <code>_PyRate.py</code> file contains the ages and is the input
+PyRate reads; the <code>_TaxonList.txt</code> file lists each taxon with
+its status. The draws are seeded, so the same call writes the same
+files; <code>random = FALSE</code> uses the midpoints of the ranges
+instead. CoordinateCleaner’s <code>write_pyrate()</code> writes the same
+layout, and the package tests compare the two files.</p>
+</div>
+<div id="comparison-with-coordinatecleaner" class="section level2">
+<h2>Comparison with CoordinateCleaner</h2>
+<p><code>age_equal</code> and <code>cf_equal()</code> give the same
+flags on the small table:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a>theirs <span class="ot">&lt;-</span> <span class="sc">!</span>CoordinateCleaner<span class="sc">::</span><span class="fu">cf_equal</span>(fos, <span class="at">value =</span> <span class="st">&quot;flagged&quot;</span>, <span class="at">verbose =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a><span class="fu">data.frame</span>(<span class="at">occurrence_no =</span> fos<span class="sc">$</span>occurrence_no,</span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a>           <span class="at">OccurrenceCleaner =</span> f<span class="sc">$</span>flag_age_equal, <span class="at">CoordinateCleaner =</span> theirs)</span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a><span class="co">#&gt;   occurrence_no OccurrenceCleaner CoordinateCleaner</span></span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a><span class="co">#&gt; 1             1             FALSE             FALSE</span></span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a><span class="co">#&gt; 2             2              TRUE              TRUE</span></span>
+<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a><span class="co">#&gt; 3             3              TRUE              TRUE</span></span>
+<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a><span class="co">#&gt; 4             4             FALSE             FALSE</span></span>
+<span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a><span class="co">#&gt; 5             5             FALSE             FALSE</span></span>
+<span id="cb13-10"><a href="#cb13-10" tabindex="-1"></a><span class="co">#&gt; 6             6             FALSE             FALSE</span></span>
+<span id="cb13-11"><a href="#cb13-11" tabindex="-1"></a><span class="co">#&gt; 7             7             FALSE             FALSE</span></span>
+<span id="cb13-12"><a href="#cb13-12" tabindex="-1"></a><span class="co">#&gt; 8             8             FALSE             FALSE</span></span>
+<span id="cb13-13"><a href="#cb13-13" tabindex="-1"></a><span class="co">#&gt; 9             9             FALSE             FALSE</span></span></code></pre></div>
+<p>The package’s test suite compares the outlier tests with
+<code>cf_age()</code>, <code>cf_outl()</code> and
+<code>cf_range()</code>: <code>age_range_outlier</code> gives identical
+flags, and the two tests that draw ages give identical flags when no age
+has to be drawn.</p>
+</div>
+<div id="fossils-in-gbif-data" class="section level2">
+<h2>Fossils in GBIF data</h2>
+<p>GBIF stores fossil specimens alongside modern records, marked by
+<code>basisOfRecord = &quot;FOSSIL_SPECIMEN&quot;</code>, usually without
+PBDB-style age fields. <code>basis_fossil</code> flags them:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>gb <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>  <span class="at">gbifID =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>,</span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a>  <span class="at">basisOfRecord =</span> <span class="fu">c</span>(<span class="st">&quot;HUMAN_OBSERVATION&quot;</span>, <span class="st">&quot;FOSSIL_SPECIMEN&quot;</span>, <span class="st">&quot;PRESERVED_SPECIMEN&quot;</span>),</span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a>  <span class="at">decimalLongitude =</span> <span class="fu">c</span>(<span class="fl">16.37</span>, <span class="fl">11.2</span>, <span class="fl">14.5</span>), <span class="at">decimalLatitude =</span> <span class="fu">c</span>(<span class="fl">48.21</span>, <span class="fl">50.1</span>, <span class="fl">47.1</span>))</span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a>fg <span class="ot">&lt;-</span> <span class="fu">flag_occurrences</span>(gb, <span class="at">tests =</span> <span class="fu">c</span>(<span class="st">&quot;invalid&quot;</span>, <span class="st">&quot;basis_fossil&quot;</span>))</span></code></pre></div>
+<p>A study of present-day distributions keeps the records without the
+flag, and a palaeontological one keeps only the flagged records:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="fu">keep_unflagged</span>(fg, <span class="st">&quot;basis_fossil&quot;</span>)[, <span class="fu">c</span>(<span class="st">&quot;gbifID&quot;</span>, <span class="st">&quot;basisOfRecord&quot;</span>)]</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a><span class="co">#&gt;   gbifID      basisOfRecord</span></span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a><span class="co">#&gt; 1      1  HUMAN_OBSERVATION</span></span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a><span class="co">#&gt; 3      3 PRESERVED_SPECIMEN</span></span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a>fg[<span class="fu">has_flag</span>(fg, <span class="st">&quot;basis_fossil&quot;</span>), <span class="fu">c</span>(<span class="st">&quot;gbifID&quot;</span>, <span class="st">&quot;basisOfRecord&quot;</span>)]</span>
+<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a><span class="co">#&gt;   gbifID   basisOfRecord</span></span>
+<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a><span class="co">#&gt; 2      2 FOSSIL_SPECIMEN</span></span></code></pre></div>
+</div>
+<div id="references" class="section level2">
+<h2>References</h2>
+<p>Silvestro, D., Schnitzler, J., Liow, L. H., Antonelli, A. and
+Salamin, N. (2014). Bayesian estimation of speciation and extinction
+from incomplete fossil occurrence data. <em>Systematic Biology</em>
+63:349-367. <a href="https://doi.org/10.1093/sysbio/syu006" class="uri">https://doi.org/10.1093/sysbio/syu006</a></p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Running on several threads</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Running on several threads</h1>
+
+
+
+<p><code>flag_occurrences()</code> can use several CPU threads to speed
+up its most time-consuming steps. Set <code>n_threads</code> to choose
+how many threads work in parallel within the same R process. The package
+uses OpenMP to manage them.</p>
+<p>This article explains which tests use multiple threads, how to choose
+the thread count, and why changing it leaves the flags unchanged. It
+also reports timings from one machine and explains how to enable OpenMP
+when building the package. For installation instructions, see <a href="OccurrenceCleaner.html">Get started</a>.</p>
+<ol style="list-style-type: decimal">
+<li><p><strong>Set</strong> the number of threads with
+<code>n_threads</code>.</p></li>
+<li><p><strong>Check</strong> that the flags are the same for any
+number.</p></li>
+<li><p><strong>Read</strong> the measured speedup of each kind of
+test.</p></li>
+<li><p><strong>Enable</strong> OpenMP where the compiler does not
+include it.</p></li>
+</ol>
+<div id="setting-the-number-of-threads" class="section level2">
+<h2>Setting the number of threads</h2>
+<p><code>n_threads = 1</code> is the default and runs everything on one
+thread. A larger number requests that many threads, and <code>0</code>
+uses every thread OpenMP offers on the machine. The records below are
+simulated: 20,000 points in the Alps, spread over 40 species.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(OccurrenceCleaner)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">7</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">20000</span></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">species =</span> <span class="fu">sample</span>(<span class="fu">sprintf</span>(<span class="st">&quot;sp%02d&quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">40</span>), n, <span class="cn">TRUE</span>),</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>                <span class="at">decimalLongitude =</span> <span class="fu">runif</span>(n, <span class="dv">6</span>, <span class="dv">16</span>),</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>                <span class="at">decimalLatitude =</span> <span class="fu">runif</span>(n, <span class="fl">45.5</span>, <span class="dv">48</span>))</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>tests <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;capital&quot;</span>, <span class="st">&quot;centroid&quot;</span>, <span class="st">&quot;sea&quot;</span>, <span class="st">&quot;outlier&quot;</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>f1 <span class="ot">&lt;-</span> <span class="fu">flag_occurrences</span>(x, <span class="at">tests =</span> tests, <span class="at">n_threads =</span> <span class="dv">1</span>, <span class="at">verbose =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a>f4 <span class="ot">&lt;-</span> <span class="fu">flag_occurrences</span>(x, <span class="at">tests =</span> tests, <span class="at">n_threads =</span> <span class="dv">4</span>, <span class="at">verbose =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<p>A request above the number of threads OpenMP offers is reduced to
+that number, and a message says so.
+<code>OccurrenceCleaner:::cpp_max_threads()</code> returns the limit of
+the current build.</p>
+</div>
+<div id="tests-that-use-the-threads" class="section level2">
+<h2>Tests that use the threads</h2>
+<p>Two kinds of work are spread over threads:</p>
+<ul>
+<li><p>The outlier test computes the distances between the records of
+one species. Each species is one unit of work, and a species with many
+records is split by rows over several threads. Species of 10,000 records
+or more are tested on raster cells, and the statistics of each cell are
+one unit of work.</p></li>
+<li><p>The record tests that query reference data run per record: the
+proximity tests (<code>capital</code>, <code>centroid</code>,
+<code>institution</code>, <code>gbif_headquarters</code> and
+<code>aohi</code>) and the point-in-polygon tests (<code>sea</code>,
+<code>urban</code>, the habitat tests and <code>range</code>).</p></li>
+</ul>
+<p>Reading the input, the other tests and the bookkeeping of the group
+stage run on one thread. On a table on disk each chunk of records is
+processed with the same number of threads (see <a href="on-disk.html">Large tables on disk</a>).</p>
+<p>A directory of files, such as a GBIF snapshot, can also be flagged
+several files at a time: <code>workers = 8</code> runs the record pass
+in eight R processes, one file each, and shares <code>n_threads</code>
+out among them. Each file writes the same output as in a single process.
+The group stage stays in the main process.</p>
+</div>
+<div id="identical-flags" class="section level2">
+<h2>Identical flags</h2>
+<p>The distances of a species are summed as whole numbers of 2^-32 km
+(0.23 micrometres), which give the same sum in any order of addition,
+and each record and each raster cell is computed on one thread. The
+result does not depend on the number of threads or on how the work is
+divided between them.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">identical</span>(f4<span class="sc">$</span>flags, f1<span class="sc">$</span>flags)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
+</div>
+<div id="speedup" class="section level2">
+<h2>Speedup</h2>
+<p>The timings below come from <code>data-raw/threads.R</code>, which
+times <code>flag_occurrences()</code> on simulated records with 1, 2, 4,
+8, and 16 threads and keeps the median of three runs. It ran on an
+Intel(R) Core(TM) i9-14900K under R 4.6.1, with the other tests switched
+off.</p>
+<table style="width:100%;">
+<colgroup>
+<col width="24%" />
+<col width="8%" />
+<col width="13%" />
+<col width="13%" />
+<col width="13%" />
+<col width="13%" />
+<col width="14%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Tests</th>
+<th align="right">Records</th>
+<th align="right">1 thread(s), s</th>
+<th align="right">2 thread(s), s</th>
+<th align="right">4 thread(s), s</th>
+<th align="right">8 thread(s), s</th>
+<th align="right">16 thread(s), s</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Proximity and polygon tests</td>
+<td align="right">5,000,000</td>
+<td align="right">2.04</td>
+<td align="right">1.22</td>
+<td align="right">0.80</td>
+<td align="right">0.61</td>
+<td align="right">0.43</td>
+</tr>
+<tr class="even">
+<td align="left">Outlier test</td>
+<td align="right">1,000,000</td>
+<td align="right">52.27</td>
+<td align="right">29.73</td>
+<td align="right">15.46</td>
+<td align="right">9.17</td>
+<td align="right">5.87</td>
+</tr>
+</tbody>
+</table>
+<p>Proximity and polygon tests run 4.7 times faster with 16 threads than
+with one, and the outlier test 8.9 times faster. The machine has 8
+performance cores and 16 efficiency cores, 32 logical processors in all,
+so the gain per added thread falls beyond 8 threads.</p>
+<p><img role="img" aria-label="Speedup against one thread for two sets of tests, plotted against the number of threads, with the line of ideal speedup." src="data:image/png;base64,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" alt="Speedup against one thread for two sets of tests, plotted against the number of threads, with the line of ideal speedup." /></p>
+<p>The measurement covers one machine and one record mix. A table with
+few species, or one species holding most records, gives the outlier test
+fewer units of work to spread.</p>
+</div>
+<div id="enabling-openmp" class="section level2">
+<h2>Enabling OpenMP</h2>
+<p>OpenMP comes with the compiler. Rtools on Windows and the default
+compiler on Linux include it, and the package uses it from the first
+installation. Apple’s compiler on macOS does not. There, install the
+runtime with <code>brew install libomp</code> and add these lines to
+<code>~/.R/Makevars</code> before installing the package:</p>
+<pre><code>CPPFLAGS += -I/opt/homebrew/opt/libomp/include -Xclang -fopenmp
+LDFLAGS += -L/opt/homebrew/opt/libomp/lib -lomp</code></pre>
+<p>On Intel Macs the Homebrew prefix is
+<code>/usr/local/opt/libomp</code>. A build without OpenMP installs and
+runs every test on one thread, so <code>n_threads</code> has no effect.
+<code>OccurrenceCleaner:::cpp_max_threads()</code> returns
+<code>1</code> for such a build and the number of available threads
+otherwise.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

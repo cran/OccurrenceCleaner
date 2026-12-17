@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Large tables on disk</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Large tables on disk</h1>
+
+
+
+<p>A snapshot of GBIF (the Global Biodiversity Information Facility)
+holds billions of occurrence records in a directory of Parquet files, a
+column-oriented file format. That is far more than fits in memory.
+<code>flag_occurrences()</code> accepts such a directory, a single file
+or a query in place of a data frame. It reads the input in chunks
+through <a href="https://gillescolling.com/vectra/">vectra</a>, the
+column-store package OccurrenceCleaner uses for tables on disk, and
+writes the flags to an output directory. This article ends with flags on
+disk, tallied by group, and a selected subset joined back to its full
+records. Installation is covered in <a href="OccurrenceCleaner.html">Get
+started</a>.</p>
+<ol style="list-style-type: decimal">
+<li><p><strong>Flag</strong> a directory of files into an output
+directory with <code>flag_occurrences()</code>.</p></li>
+<li><p><strong>Tally</strong> what each test flags and each rule removes
+with <code>tally_flags()</code>.</p></li>
+<li><p><strong>Select</strong> flagged records and <strong>join</strong>
+them to the full records with <code>flagged_table()</code>.</p></li>
+<li><p><strong>Resume</strong> an interrupted run by repeating the
+call.</p></li>
+</ol>
+<div id="example" class="section level2">
+<h2>Example</h2>
+<div id="example-input" class="section level3">
+<h3>Example input</h3>
+<p>Three files stand in for the parts of a snapshot. They are
+<code>.vtr</code> files, the on-disk table format of vectra; a directory
+of Parquet files, a single Parquet, <code>.csv</code> or
+<code>.tsv</code> file, and a vectra query are read the same way. Each
+file has 3,000 records with GBIF’s lower-case column names, at random
+points in a box over western and central Europe. The last record of part
+3 is a copy of the first record of part 1 with its own identifier, so
+the same species and coordinates appear in two files.</p>
+<details>
+<summary>
+Code that writes the three files
+</summary>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(OccurrenceCleaner)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">7</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>make_part <span class="ot">&lt;-</span> <span class="cf">function</span>(n, offset) {</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>  <span class="fu">data.frame</span>(</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>    <span class="at">gbifid =</span> <span class="fu">as.character</span>(offset <span class="sc">+</span> <span class="fu">seq_len</span>(n)),</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>    <span class="at">kingdom =</span> <span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;Animalia&quot;</span>, <span class="st">&quot;Plantae&quot;</span>, <span class="st">&quot;Fungi&quot;</span>), n, <span class="cn">TRUE</span>),</span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>    <span class="at">species =</span> <span class="fu">sample</span>(<span class="fu">sprintf</span>(<span class="st">&quot;sp%02d&quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">30</span>), n, <span class="cn">TRUE</span>),</span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a>    <span class="at">year =</span> <span class="fu">sample</span>(<span class="dv">1880</span><span class="sc">:</span><span class="dv">2024</span>, n, <span class="cn">TRUE</span>),</span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a>    <span class="at">decimallongitude =</span> <span class="fu">round</span>(<span class="fu">runif</span>(n, <span class="sc">-</span><span class="dv">10</span>, <span class="dv">30</span>), <span class="dv">3</span>),</span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a>    <span class="at">decimallatitude =</span> <span class="fu">round</span>(<span class="fu">runif</span>(n, <span class="dv">36</span>, <span class="dv">60</span>), <span class="dv">3</span>))</span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a>}</span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a>p1 <span class="ot">&lt;-</span> <span class="fu">make_part</span>(<span class="dv">3000</span>, <span class="dv">0</span>)</span>
+<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a>p2 <span class="ot">&lt;-</span> <span class="fu">make_part</span>(<span class="dv">3000</span>, <span class="dv">3000</span>)</span>
+<span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a>p3 <span class="ot">&lt;-</span> <span class="fu">make_part</span>(<span class="dv">3000</span>, <span class="dv">6000</span>)</span>
+<span id="cb1-16"><a href="#cb1-16" tabindex="-1"></a>p3[<span class="dv">3000</span>, <span class="sc">-</span><span class="dv">1</span>] <span class="ot">&lt;-</span> p1[<span class="dv">1</span>, <span class="sc">-</span><span class="dv">1</span>]</span>
+<span id="cb1-17"><a href="#cb1-17" tabindex="-1"></a>src <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;snapshot&quot;</span>)</span>
+<span id="cb1-18"><a href="#cb1-18" tabindex="-1"></a><span class="fu">dir.create</span>(src, <span class="at">showWarnings =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb1-19"><a href="#cb1-19" tabindex="-1"></a>parts <span class="ot">&lt;-</span> <span class="fu">list</span>(p1, p2, p3)</span>
+<span id="cb1-20"><a href="#cb1-20" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>) {</span>
+<span id="cb1-21"><a href="#cb1-21" tabindex="-1"></a>  path <span class="ot">&lt;-</span> <span class="fu">file.path</span>(src, <span class="fu">sprintf</span>(<span class="st">&quot;occurrence-%d.vtr&quot;</span>, i))</span>
+<span id="cb1-22"><a href="#cb1-22" tabindex="-1"></a>  vectra<span class="sc">::</span><span class="fu">write_vtr</span>(parts[[i]], path)</span>
+<span id="cb1-23"><a href="#cb1-23" tabindex="-1"></a>}</span></code></pre></div>
+</details>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">list.files</span>(src)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="co">#&gt; [1] &quot;occurrence-1.vtr&quot; &quot;occurrence-2.vtr&quot; &quot;occurrence-3.vtr&quot;</span></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="fu">head</span>(p1, <span class="dv">3</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="co">#&gt;   gbifid kingdom species year decimallongitude decimallatitude</span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="co">#&gt; 1      1 Plantae    sp10 2009           -1.485          40.392</span></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="co">#&gt; 2      2   Fungi    sp18 1928           -1.194          45.822</span></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="co">#&gt; 3      3   Fungi    sp11 1949            3.827          47.919</span></span></code></pre></div>
+</div>
+<div id="flagging-into-an-output-directory" class="section level3">
+<h3>Flagging into an output directory</h3>
+<p>For on-disk input, <code>out</code> names the output directory and
+<code>keep</code> the columns copied next to the flags for grouping
+later. The record identifier (<code>gbifid</code> here, set through
+<code>occ_columns(id = ...)</code>) is kept whenever it is present, so
+the flags can be joined back to the full records. The run reports its
+progress as it goes; the messages are folded away here.</p>
+<details>
+<summary>
+The call and its progress messages
+</summary>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>out <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;flags&quot;</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">flag_occurrences</span>(src, <span class="at">out =</span> out, <span class="at">keep =</span> <span class="fu">c</span>(<span class="st">&quot;kingdom&quot;</span>, <span class="st">&quot;year&quot;</span>),</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>                      <span class="at">columns =</span> <span class="fu">occ_columns</span>(<span class="at">id =</span> <span class="st">&quot;gbifid&quot;</span>))</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co">#&gt; tests: 12 run; not run, missing input: countryCode, issue, basisOfRecord, establishmentMeans, min_ma, max_ma, datasetKey, range polygons, genus (18 tests)</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co">#&gt; group tests: reading 3 file(s) (pass 1 of 2)</span></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="co">#&gt; progress: group pass (counts), 0 of 9,000 rows | step ETA 0 s | run 0%, ETA ~0 s | elapsed 0 s</span></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co">#&gt; group tests: reading 3 file(s) (pass 2 of 2)</span></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="co">#&gt; progress: group pass (counts), 9,000 of 9,000 rows | step ETA 0 s | run 4%, ETA ~0 s | elapsed 0 s</span></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="co">#&gt; progress: group pass (counts) done [0 s]</span></span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co">#&gt; progress: group pass (buckets), 0 of 9,000 rows | step ETA 0 s | run 4%, ETA ~0 s | elapsed 0 s</span></span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="co">#&gt; group tests: duplicate: 64 bucket(s)</span></span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a><span class="co">#&gt; progress: group pass (buckets), 9,000 of 9,000 rows | step ETA 0 s | run 24%, ETA ~0 s | elapsed 0 s</span></span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a><span class="co">#&gt; progress: group pass (buckets) done [0 s]</span></span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a><span class="co">#&gt; progress: duplicate buckets, 0 of 9,000 rows | step ETA 0 s | run 24%, ETA ~0 s | elapsed 0 s</span></span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a><span class="co">#&gt; group tests: outlier: 26 bucket(s)</span></span>
+<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a><span class="co">#&gt; progress: duplicate buckets, 9,000 of 9,000 rows | step ETA 0 s | run 30%, ETA ~0 s | elapsed 0 s</span></span>
+<span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a><span class="co">#&gt; progress: duplicate buckets done [0 s]</span></span>
+<span id="cb3-18"><a href="#cb3-18" tabindex="-1"></a><span class="co">#&gt; progress: outlier buckets, 0 of 9,000 rows | step ETA 0 s | run 30%, ETA ~0 s | elapsed 0 s</span></span>
+<span id="cb3-19"><a href="#cb3-19" tabindex="-1"></a><span class="co">#&gt; progress: outlier buckets, 9,000 of 9,000 rows | step ETA 0 s | run 82%, ETA ~0 s | elapsed 0 s</span></span>
+<span id="cb3-20"><a href="#cb3-20" tabindex="-1"></a><span class="co">#&gt; progress: outlier buckets done [0 s]</span></span>
+<span id="cb3-21"><a href="#cb3-21" tabindex="-1"></a><span class="co">#&gt; progress: large species, 0 of 0 species | step ETA 0 s | run 82%, ETA ~0 s | elapsed 0 s</span></span>
+<span id="cb3-22"><a href="#cb3-22" tabindex="-1"></a><span class="co">#&gt; progress: large species, 0 of 0 species | step ETA 0 s | run 82%, ETA ~0 s | elapsed 0 s</span></span>
+<span id="cb3-23"><a href="#cb3-23" tabindex="-1"></a><span class="co">#&gt; progress: large species done [0 s]</span></span>
+<span id="cb3-24"><a href="#cb3-24" tabindex="-1"></a><span class="co">#&gt; group tests: done [0.3 s]</span></span>
+<span id="cb3-25"><a href="#cb3-25" tabindex="-1"></a><span class="co">#&gt; progress: record pass, 0 of 9,000 rows | step ETA 0 s | run 82%, ETA ~0 s | elapsed 0 s</span></span>
+<span id="cb3-26"><a href="#cb3-26" tabindex="-1"></a><span class="co">#&gt; occurrence-1: 3000 rows in 1 part(s) [0 s]</span></span>
+<span id="cb3-27"><a href="#cb3-27" tabindex="-1"></a><span class="co">#&gt; occurrence-2: 3000 rows in 1 part(s) [0 s]</span></span>
+<span id="cb3-28"><a href="#cb3-28" tabindex="-1"></a><span class="co">#&gt; occurrence-3: 3000 rows in 1 part(s) [0 s]</span></span>
+<span id="cb3-29"><a href="#cb3-29" tabindex="-1"></a><span class="co">#&gt; progress: record pass, 9,000 of 9,000 rows | step ETA 0 s | run 100%, ETA ~0 s | elapsed 0 s</span></span>
+<span id="cb3-30"><a href="#cb3-30" tabindex="-1"></a><span class="co">#&gt; progress: record pass done [0 s]</span></span></code></pre></div>
+</details>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>f</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="co">#&gt; &lt;occ_flagged&gt; 9,000 records in 3 part(s)</span></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co">#&gt;   out:       C:\Users\Gilles Colling\AppData\Local\Temp\RtmpsH7uY3\flags</span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co">#&gt;   tests:     invalid, zero, equal, capital, centroid, institution, gbif_headquarters, sea, urban, duplicate, outlier, aohi</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">#&gt;   not run:   missing input: countryCode, issue, basisOfRecord, establishmentMeans, min_ma, max_ma, datasetKey, range polygons, genus (18 tests); test_plan() lists them</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="co">#&gt;   layout:    v4</span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co">#&gt;   reference: OccurrenceCleaner 0.3.0, land 10</span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="co">#&gt;   keep:      kingdom, year</span></span></code></pre></div>
+<p>Without <code>tests</code>, the run covers every test the columns
+allow. The printed object lists them, and <code>test_plan()</code> gives
+the reason for each test that did not run:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">test_plan</span>(f)</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>p[<span class="sc">!</span>p<span class="sc">$</span>run, <span class="fu">c</span>(<span class="st">&quot;test&quot;</span>, <span class="st">&quot;reason&quot;</span>)]</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="co">#&gt;                        test                            reason</span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co">#&gt; 10         country_mismatch           no column `countryCode`</span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="co">#&gt; 12         issue_coordinate                 no column `issue`</span></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="co">#&gt; 13              issue_taxon                 no column `issue`</span></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="co">#&gt; 14               issue_date                 no column `issue`</span></span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="co">#&gt; 15            issue_rounded                 no column `issue`</span></span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="co">#&gt; 16             basis_fossil         no column `basisOfRecord`</span></span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="co">#&gt; 17             basis_living         no column `basisOfRecord`</span></span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="co">#&gt; 18 establishment_introduced    no column `establishmentMeans`</span></span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a><span class="co">#&gt; 19    establishment_managed    no column `establishmentMeans`</span></span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a><span class="co">#&gt; 20                age_equal      no column `min_ma`, `max_ma`</span></span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a><span class="co">#&gt; 22              age_outlier      no column `min_ma`, `max_ma`</span></span>
+<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a><span class="co">#&gt; 23   spatiotemporal_outlier      no column `min_ma`, `max_ma`</span></span>
+<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a><span class="co">#&gt; 24        age_range_outlier      no column `min_ma`, `max_ma`</span></span>
+<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a><span class="co">#&gt; 25             dataset_ddmm            no column `datasetKey`</span></span>
+<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a><span class="co">#&gt; 26          dataset_rounded            no column `datasetKey`</span></span>
+<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a><span class="co">#&gt; 27                    range no range polygons in `gazetteers`</span></span>
+<span id="cb5-20"><a href="#cb5-20" tabindex="-1"></a><span class="co">#&gt; 29            sea_nonmarine                 no column `genus`</span></span>
+<span id="cb5-21"><a href="#cb5-21" tabindex="-1"></a><span class="co">#&gt; 30              land_marine                 no column `genus`</span></span></code></pre></div>
+<p><code>duplicate</code> and <code>outlier</code> are grouped tests:
+they compare a record with other records of its key or species anywhere
+in the input. They run in a group stage that reads the input before the
+record pass, which the progress messages report.</p>
+</div>
+<div id="tallying-from-disk" class="section level3">
+<h3>Tallying from disk</h3>
+<p><code>tally_flags()</code> takes the <code>occ_flagged</code> object
+or the output directory and reads the flag files in chunks. It counts,
+per group, the records each test flags and each rule removes, without
+loading the records. A grouping column must have been kept when
+flagging.</p>
+<p>The rule <code>coordinatecleaner</code> holds the same tests as in <a href="rules.html">Choosing a cleaning rule</a>: the default tests of
+CoordinateCleaner’s <code>clean_coordinates()</code> that need only
+coordinates and a species, apart from its outlier test.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>coordinatecleaner <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;invalid&quot;</span>, <span class="st">&quot;zero&quot;</span>, <span class="st">&quot;equal&quot;</span>, <span class="st">&quot;capital&quot;</span>, <span class="st">&quot;centroid&quot;</span>,</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>                       <span class="st">&quot;institution&quot;</span>, <span class="st">&quot;gbif_headquarters&quot;</span>, <span class="st">&quot;sea&quot;</span>)</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>t <span class="ot">&lt;-</span> <span class="fu">tally_flags</span>(out, <span class="at">by =</span> <span class="st">&quot;kingdom&quot;</span>, <span class="at">bins =</span> <span class="fu">list</span>(<span class="at">year =</span> <span class="fu">c</span>(<span class="dv">1950</span>, <span class="dv">2000</span>)),</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>                 <span class="at">rules =</span> <span class="fu">list</span>(<span class="at">coordinatecleaner =</span> coordinatecleaner))</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>sel <span class="ot">&lt;-</span> t[, <span class="fu">c</span>(<span class="st">&quot;kingdom&quot;</span>, <span class="st">&quot;year_bin&quot;</span>, <span class="st">&quot;n&quot;</span>, <span class="st">&quot;flagged_sea&quot;</span>, <span class="st">&quot;flagged_capital&quot;</span>,</span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>             <span class="st">&quot;removed_coordinatecleaner&quot;</span>)]</span></code></pre></div>
+<table>
+<colgroup>
+<col width="11%" />
+<col width="12%" />
+<col width="6%" />
+<col width="15%" />
+<col width="20%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">kingdom</th>
+<th align="left">year_bin</th>
+<th align="right">n</th>
+<th align="right">flagged_sea</th>
+<th align="right">flagged_capital</th>
+<th align="right">removed_coordinatecleaner</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Animalia</td>
+<td align="left">&lt;1950</td>
+<td align="right">1427</td>
+<td align="right">585</td>
+<td align="right">3</td>
+<td align="right">589</td>
+</tr>
+<tr class="even">
+<td align="left">Animalia</td>
+<td align="left">1950-2000</td>
+<td align="right">1075</td>
+<td align="right">433</td>
+<td align="right">4</td>
+<td align="right">437</td>
+</tr>
+<tr class="odd">
+<td align="left">Animalia</td>
+<td align="left">&gt;=2000</td>
+<td align="right">513</td>
+<td align="right">205</td>
+<td align="right">2</td>
+<td align="right">207</td>
+</tr>
+<tr class="even">
+<td align="left">Fungi</td>
+<td align="left">&lt;1950</td>
+<td align="right">1424</td>
+<td align="right">553</td>
+<td align="right">4</td>
+<td align="right">557</td>
+</tr>
+<tr class="odd">
+<td align="left">Fungi</td>
+<td align="left">1950-2000</td>
+<td align="right">1030</td>
+<td align="right">409</td>
+<td align="right">4</td>
+<td align="right">413</td>
+</tr>
+<tr class="even">
+<td align="left">Fungi</td>
+<td align="left">&gt;=2000</td>
+<td align="right">493</td>
+<td align="right">198</td>
+<td align="right">1</td>
+<td align="right">200</td>
+</tr>
+<tr class="odd">
+<td align="left">Plantae</td>
+<td align="left">&lt;1950</td>
+<td align="right">1492</td>
+<td align="right">590</td>
+<td align="right">1</td>
+<td align="right">592</td>
+</tr>
+<tr class="even">
+<td align="left">Plantae</td>
+<td align="left">1950-2000</td>
+<td align="right">1003</td>
+<td align="right">407</td>
+<td align="right">2</td>
+<td align="right">409</td>
+</tr>
+<tr class="odd">
+<td align="left">Plantae</td>
+<td align="left">&gt;=2000</td>
+<td align="right">543</td>
+<td align="right">213</td>
+<td align="right">0</td>
+<td align="right">213</td>
+</tr>
+</tbody>
+</table>
+<p>The sea test flags 40 % of all records, and it accounts for most of
+the 3,617 records the rule removes: the points were drawn uniformly over
+a box that includes the Mediterranean, the Bay of Biscay and the North
+Sea. A grouping column that was not kept is an error that names it:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">tally_flags</span>(out, <span class="at">by =</span> <span class="st">&quot;species&quot;</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="co">#&gt; Error in `tally_flags()`:</span></span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="co">#&gt; ! grouping column(s) not kept in the flag output: species</span></span></code></pre></div>
+</div>
+<div id="selecting-and-joining-flagged-records" class="section level3">
+<h3>Selecting and joining flagged records</h3>
+<p><code>flagged_table()</code> opens the flag files as one vectra
+table. vectra verbs run on it lazily and read only what the query needs;
+<code>vectra::collect()</code> brings the result into memory. A vectra
+query runs once, so each use starts from a fresh
+<code>flagged_table()</code>.</p>
+<p>A filter on a kept column bounds what is collected. For a snapshot,
+choose one that keeps the result small, such as one class or one region.
+<code>flags != 0L</code> keeps the records flagged by any test that ran,
+which here includes <code>duplicate</code> and <code>outlier</code> as
+well as the tests of the rule above:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>fungi <span class="ot">&lt;-</span> vectra<span class="sc">::</span><span class="fu">filter</span>(<span class="fu">flagged_table</span>(out), kingdom <span class="sc">==</span> <span class="st">&quot;Fungi&quot;</span>, flags <span class="sc">!=</span> <span class="dv">0</span><span class="dt">L</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>flagged <span class="ot">&lt;-</span> vectra<span class="sc">::</span><span class="fu">collect</span>(fungi)</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="fu">nrow</span>(flagged)</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="co">#&gt; [1] 1244</span></span></code></pre></div>
+<p>vectra filters cannot test a single bit of the flag word, so a rule
+is applied after collecting, with <code>has_flag()</code>:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="fu">table</span>(<span class="at">removed =</span> <span class="fu">has_flag</span>(flagged<span class="sc">$</span>flags, coordinatecleaner))</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="co">#&gt; removed</span></span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="co">#&gt; FALSE  TRUE </span></span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="co">#&gt;    74  1170</span></span></code></pre></div>
+<p>To attach the flags to the full records, join on the identifier.
+vectra runs the join on disk, so only the joined rows of the selection
+are collected:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>files <span class="ot">&lt;-</span> <span class="fu">list.files</span>(src, <span class="at">full.names =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>records <span class="ot">&lt;-</span> <span class="fu">do.call</span>(vectra<span class="sc">::</span>bind_rows, <span class="fu">lapply</span>(files, vectra<span class="sc">::</span>tbl))</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>fungi <span class="ot">&lt;-</span> vectra<span class="sc">::</span><span class="fu">filter</span>(<span class="fu">flagged_table</span>(out), kingdom <span class="sc">==</span> <span class="st">&quot;Fungi&quot;</span>, flags <span class="sc">!=</span> <span class="dv">0</span><span class="dt">L</span>)</span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>fungi <span class="ot">&lt;-</span> vectra<span class="sc">::</span><span class="fu">select</span>(fungi, gbifid, flags)</span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a>merged <span class="ot">&lt;-</span> vectra<span class="sc">::</span><span class="fu">collect</span>(vectra<span class="sc">::</span><span class="fu">inner_join</span>(fungi, records, <span class="at">by =</span> <span class="st">&quot;gbifid&quot;</span>))</span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a><span class="fu">head</span>(merged[, <span class="fu">c</span>(<span class="st">&quot;gbifid&quot;</span>, <span class="st">&quot;species&quot;</span>, <span class="st">&quot;decimallongitude&quot;</span>, <span class="st">&quot;flags&quot;</span>)])</span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a><span class="co">#&gt;   gbifid species decimallongitude flags</span></span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a><span class="co">#&gt; 1      2    sp18           -1.194   128</span></span>
+<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a><span class="co">#&gt; 2      4    sp10           27.043   128</span></span>
+<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a><span class="co">#&gt; 3      9    sp02           13.312   128</span></span>
+<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a><span class="co">#&gt; 4     22    sp27           19.655   128</span></span>
+<span id="cb10-12"><a href="#cb10-12" tabindex="-1"></a><span class="co">#&gt; 5     25    sp06           28.251   128</span></span>
+<span id="cb10-13"><a href="#cb10-13" tabindex="-1"></a><span class="co">#&gt; 6     28    sp15            8.826   128</span></span></code></pre></div>
+</div>
+<div id="duplicates-across-files" class="section level3">
+<h3>Duplicates across files</h3>
+<p>The duplicate test compares each record with every record before it
+in the input order: the files in sorted order and the rows within each
+file. The copy in the last row of part 3 is flagged and the original in
+part 1 is not, as they would be in one data frame holding all three
+parts in that order:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>d <span class="ot">&lt;-</span> vectra<span class="sc">::</span><span class="fu">collect</span>(<span class="fu">flagged_table</span>(out))</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>pair <span class="ot">&lt;-</span> d[d<span class="sc">$</span>gbifid <span class="sc">%in%</span> <span class="fu">c</span>(p1<span class="sc">$</span>gbifid[<span class="dv">1</span>], p3<span class="sc">$</span>gbifid[<span class="dv">3000</span>]), ]</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="fu">data.frame</span>(<span class="at">gbifid =</span> pair<span class="sc">$</span>gbifid, <span class="at">duplicate =</span> <span class="fu">has_flag</span>(pair<span class="sc">$</span>flags, <span class="st">&quot;duplicate&quot;</span>))</span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a><span class="co">#&gt;   gbifid duplicate</span></span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a><span class="co">#&gt; 1      1     FALSE</span></span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a><span class="co">#&gt; 2   9000      TRUE</span></span></code></pre></div>
+</div>
+<div id="selecting-records-before-flagging" class="section level3">
+<h3>Selecting records before flagging</h3>
+<p>A vectra query can be flagged without writing the subset out first;
+vectra applies the filter while it scans the file. A query runs once, so
+it is flagged as one unit, and the grouped tests, which read the input
+more than once, do not run on it. <code>test_plan()</code> on the result
+lists them with that reason:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>plants <span class="ot">&lt;-</span> vectra<span class="sc">::</span><span class="fu">filter</span>(vectra<span class="sc">::</span><span class="fu">tbl</span>(<span class="fu">file.path</span>(src, <span class="st">&quot;occurrence-1.vtr&quot;</span>)),</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>                         kingdom <span class="sc">==</span> <span class="st">&quot;Plantae&quot;</span>)</span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a>h <span class="ot">&lt;-</span> <span class="fu">flag_occurrences</span>(plants, <span class="at">out =</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;flags-plants&quot;</span>),</span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a>                      <span class="at">keep =</span> <span class="st">&quot;kingdom&quot;</span>, <span class="at">columns =</span> <span class="fu">occ_columns</span>(<span class="at">id =</span> <span class="st">&quot;gbifid&quot;</span>),</span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a>                      <span class="at">verbose =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a>h<span class="sc">$</span>n</span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a><span class="co">#&gt; [1] 1008</span></span>
+<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">test_plan</span>(h)</span>
+<span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a>p[p<span class="sc">$</span>test <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;duplicate&quot;</span>, <span class="st">&quot;outlier&quot;</span>), <span class="fu">c</span>(<span class="st">&quot;test&quot;</span>, <span class="st">&quot;run&quot;</span>, <span class="st">&quot;reason&quot;</span>)]</span>
+<span id="cb12-10"><a href="#cb12-10" tabindex="-1"></a><span class="co">#&gt;         test   run</span></span>
+<span id="cb12-11"><a href="#cb12-11" tabindex="-1"></a><span class="co">#&gt; 11 duplicate FALSE</span></span>
+<span id="cb12-12"><a href="#cb12-12" tabindex="-1"></a><span class="co">#&gt; 21   outlier FALSE</span></span>
+<span id="cb12-13"><a href="#cb12-13" tabindex="-1"></a><span class="co">#&gt;                                                                  reason</span></span>
+<span id="cb12-14"><a href="#cb12-14" tabindex="-1"></a><span class="co">#&gt; 11 reads the input more than once; pass a path instead of a vectra_node</span></span>
+<span id="cb12-15"><a href="#cb12-15" tabindex="-1"></a><span class="co">#&gt; 21 reads the input more than once; pass a path instead of a vectra_node</span></span></code></pre></div>
+<p>Naming a grouped test for a query is an error; flag the file or
+directory path instead, and select the records afterwards.</p>
+</div>
+<div id="resuming-an-interrupted-run" class="section level3">
+<h3>Resuming an interrupted run</h3>
+<p>Each input file is one unit of work, and a finished unit leaves a
+<code>.done</code> marker in <code>out</code>. Repeating the call skips
+every finished unit, so a run that was stopped is continued by running
+the same call again. The messages of the rerun report every unit as
+skipped:</p>
+<details>
+<summary>
+Messages of the rerun
+</summary>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">flag_occurrences</span>(src, <span class="at">out =</span> out, <span class="at">keep =</span> <span class="fu">c</span>(<span class="st">&quot;kingdom&quot;</span>, <span class="st">&quot;year&quot;</span>),</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a>                      <span class="at">columns =</span> <span class="fu">occ_columns</span>(<span class="at">id =</span> <span class="st">&quot;gbifid&quot;</span>))</span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a><span class="co">#&gt; tests: 12 run; not run, missing input: countryCode, issue, basisOfRecord, establishmentMeans, min_ma, max_ma, datasetKey, range polygons, genus (18 tests)</span></span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a><span class="co">#&gt; progress: record pass, 0 of 9,000 rows | step ETA 0 s | run 0%, ETA ~0 s | elapsed 0 s</span></span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a><span class="co">#&gt; occurrence-1: done (3000 rows), skipped</span></span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a><span class="co">#&gt; occurrence-2: done (3000 rows), skipped</span></span>
+<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a><span class="co">#&gt; occurrence-3: done (3000 rows), skipped</span></span>
+<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a><span class="co">#&gt; progress: record pass, 9,000 of 9,000 rows | step ETA 0 s | run 100%, ETA ~0 s | elapsed 0 s</span></span>
+<span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a><span class="co">#&gt; progress: record pass done [0 s]</span></span></code></pre></div>
+</details>
+<p>An interruption during a unit leaves that unit without its marker.
+Removing a marker by hand has the same effect, and only that unit is
+flagged again:</p>
+<details>
+<summary>
+Messages after removing one marker
+</summary>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="fu">file.remove</span>(<span class="fu">file.path</span>(out, <span class="st">&quot;occurrence-2.done&quot;</span>))</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">flag_occurrences</span>(src, <span class="at">out =</span> out, <span class="at">keep =</span> <span class="fu">c</span>(<span class="st">&quot;kingdom&quot;</span>, <span class="st">&quot;year&quot;</span>),</span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a>                      <span class="at">columns =</span> <span class="fu">occ_columns</span>(<span class="at">id =</span> <span class="st">&quot;gbifid&quot;</span>))</span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a><span class="co">#&gt; tests: 12 run; not run, missing input: countryCode, issue, basisOfRecord, establishmentMeans, min_ma, max_ma, datasetKey, range polygons, genus (18 tests)</span></span>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a><span class="co">#&gt; group tests: reading 3 file(s) (pass 1 of 2)</span></span>
+<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a><span class="co">#&gt; progress: group pass (counts), 0 of 9,000 rows | step ETA 0 s | run 0%, ETA ~0 s | elapsed 0 s</span></span>
+<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a><span class="co">#&gt; group tests: reading 3 file(s) (pass 2 of 2)</span></span>
+<span id="cb14-9"><a href="#cb14-9" tabindex="-1"></a><span class="co">#&gt; progress: group pass (counts), 9,000 of 9,000 rows | step ETA 0 s | run 4%, ETA ~0 s | elapsed 0 s</span></span>
+<span id="cb14-10"><a href="#cb14-10" tabindex="-1"></a><span class="co">#&gt; progress: group pass (counts) done [0 s]</span></span>
+<span id="cb14-11"><a href="#cb14-11" tabindex="-1"></a><span class="co">#&gt; progress: group pass (buckets), 0 of 9,000 rows | step ETA 0 s | run 4%, ETA ~0 s | elapsed 0 s</span></span>
+<span id="cb14-12"><a href="#cb14-12" tabindex="-1"></a><span class="co">#&gt; group tests: duplicate: 64 bucket(s)</span></span>
+<span id="cb14-13"><a href="#cb14-13" tabindex="-1"></a><span class="co">#&gt; progress: group pass (buckets), 9,000 of 9,000 rows | step ETA 0 s | run 24%, ETA ~0 s | elapsed 0 s</span></span>
+<span id="cb14-14"><a href="#cb14-14" tabindex="-1"></a><span class="co">#&gt; progress: group pass (buckets) done [0 s]</span></span>
+<span id="cb14-15"><a href="#cb14-15" tabindex="-1"></a><span class="co">#&gt; progress: duplicate buckets, 0 of 9,000 rows | step ETA 0 s | run 24%, ETA ~0 s | elapsed 0 s</span></span>
+<span id="cb14-16"><a href="#cb14-16" tabindex="-1"></a><span class="co">#&gt; group tests: outlier: 26 bucket(s)</span></span>
+<span id="cb14-17"><a href="#cb14-17" tabindex="-1"></a><span class="co">#&gt; progress: duplicate buckets, 9,000 of 9,000 rows | step ETA 0 s | run 30%, ETA ~0 s | elapsed 0 s</span></span>
+<span id="cb14-18"><a href="#cb14-18" tabindex="-1"></a><span class="co">#&gt; progress: duplicate buckets done [0 s]</span></span>
+<span id="cb14-19"><a href="#cb14-19" tabindex="-1"></a><span class="co">#&gt; progress: outlier buckets, 0 of 9,000 rows | step ETA 0 s | run 30%, ETA ~0 s | elapsed 0 s</span></span>
+<span id="cb14-20"><a href="#cb14-20" tabindex="-1"></a><span class="co">#&gt; progress: outlier buckets, 9,000 of 9,000 rows | step ETA 0 s | run 82%, ETA ~0 s | elapsed 0 s</span></span>
+<span id="cb14-21"><a href="#cb14-21" tabindex="-1"></a><span class="co">#&gt; progress: outlier buckets done [0 s]</span></span>
+<span id="cb14-22"><a href="#cb14-22" tabindex="-1"></a><span class="co">#&gt; progress: large species, 0 of 0 species | step ETA 0 s | run 82%, ETA ~0 s | elapsed 0 s</span></span>
+<span id="cb14-23"><a href="#cb14-23" tabindex="-1"></a><span class="co">#&gt; progress: large species, 0 of 0 species | step ETA 0 s | run 82%, ETA ~0 s | elapsed 0 s</span></span>
+<span id="cb14-24"><a href="#cb14-24" tabindex="-1"></a><span class="co">#&gt; progress: large species done [0 s]</span></span>
+<span id="cb14-25"><a href="#cb14-25" tabindex="-1"></a><span class="co">#&gt; group tests: done [0.4 s]</span></span>
+<span id="cb14-26"><a href="#cb14-26" tabindex="-1"></a><span class="co">#&gt; progress: record pass, 0 of 9,000 rows | step ETA 0 s | run 82%, ETA ~0 s | elapsed 0 s</span></span>
+<span id="cb14-27"><a href="#cb14-27" tabindex="-1"></a><span class="co">#&gt; occurrence-1: done (3000 rows), skipped</span></span>
+<span id="cb14-28"><a href="#cb14-28" tabindex="-1"></a><span class="co">#&gt; occurrence-3: done (3000 rows), skipped</span></span>
+<span id="cb14-29"><a href="#cb14-29" tabindex="-1"></a><span class="co">#&gt; occurrence-2: 3000 rows in 1 part(s) [0 s]</span></span>
+<span id="cb14-30"><a href="#cb14-30" tabindex="-1"></a><span class="co">#&gt; progress: record pass, 9,000 of 9,000 rows | step ETA 0 s | run 100%, ETA ~0 s | elapsed 0 s</span></span>
+<span id="cb14-31"><a href="#cb14-31" tabindex="-1"></a><span class="co">#&gt; progress: record pass done [0 s]</span></span></code></pre></div>
+</details>
+<p>A unit that is redone has its old part files deleted first. The group
+stage keeps its state in <code>out/.group</code> until the run finishes.
+It saves a checkpoint after a file or a bucket of records once five
+minutes have passed, and at the end of each of its passes, so an
+interruption there repeats at most the work since the last checkpoint,
+and an interruption in the record pass reuses its result. Here the run
+had finished and its group files were deleted, so the redone unit first
+repeats the group stage. <code>resume = FALSE</code> deletes the earlier
+output and starts over.</p>
+<p>Before writing any output, a run records its configuration: the
+tests, columns, <code>keep</code>, reference, buffers, test settings,
+duplicate options, package version, and each input file with its size
+and modification time. A later call into the same directory must match
+it, or it stops and names what differs:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="fu">flag_occurrences</span>(src, <span class="at">out =</span> out, <span class="at">keep =</span> <span class="st">&quot;kingdom&quot;</span>,</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>                 <span class="at">columns =</span> <span class="fu">occ_columns</span>(<span class="at">id =</span> <span class="st">&quot;gbifid&quot;</span>))</span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a><span class="co">#&gt; Error:</span></span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a><span class="co">#&gt; ! `out` holds flags from a different configuration (keep); use a new directory or resume = FALSE</span></span></code></pre></div>
+<p>Sizes and modification times detect a replaced, grown or touched
+file; they are not a hash of the file contents.</p>
+</div>
+<div id="the-output-directory" class="section level3">
+<h3>The output directory</h3>
+<p>The flags are written as <code>.vtr</code> part files. Within a unit,
+records are read chunk by chunk, flagged and buffered, and a part file
+is written once at least <code>part_rows</code> rows (two million by
+default) have accumulated, and at the end of the unit.
+<code>flags_config.rds</code> holds the configuration record and
+<code>flags_meta.rds</code> the summary of the finished run:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="fu">list.files</span>(out)</span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a><span class="co">#&gt;  [1] &quot;flags_config.rds&quot;           &quot;flags_meta.rds&quot;            </span></span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a><span class="co">#&gt;  [3] &quot;occurrence-1.done&quot;          &quot;occurrence-2.done&quot;         </span></span>
+<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a><span class="co">#&gt;  [5] &quot;occurrence-3.done&quot;          &quot;part-occurrence-1-0001.vtr&quot;</span></span>
+<span id="cb16-5"><a href="#cb16-5" tabindex="-1"></a><span class="co">#&gt;  [7] &quot;part-occurrence-2-0001.vtr&quot; &quot;part-occurrence-3-0001.vtr&quot;</span></span>
+<span id="cb16-6"><a href="#cb16-6" tabindex="-1"></a><span class="co">#&gt;  [9] &quot;progress.txt&quot;               &quot;progress_steps.csv&quot;</span></span>
+<span id="cb16-7"><a href="#cb16-7" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">read_flagged</span>(out)</span>
+<span id="cb16-8"><a href="#cb16-8" tabindex="-1"></a><span class="fu">str</span>(m[<span class="fu">c</span>(<span class="st">&quot;tests&quot;</span>, <span class="st">&quot;layout_version&quot;</span>, <span class="st">&quot;keep&quot;</span>, <span class="st">&quot;n&quot;</span>, <span class="st">&quot;units&quot;</span>)])</span>
+<span id="cb16-9"><a href="#cb16-9" tabindex="-1"></a><span class="co">#&gt; List of 5</span></span>
+<span id="cb16-10"><a href="#cb16-10" tabindex="-1"></a><span class="co">#&gt;  $ tests         : chr [1:12] &quot;invalid&quot; &quot;zero&quot; &quot;equal&quot; &quot;capital&quot; ...</span></span>
+<span id="cb16-11"><a href="#cb16-11" tabindex="-1"></a><span class="co">#&gt;  $ layout_version: int 4</span></span>
+<span id="cb16-12"><a href="#cb16-12" tabindex="-1"></a><span class="co">#&gt;  $ keep          : chr [1:2] &quot;kingdom&quot; &quot;year&quot;</span></span>
+<span id="cb16-13"><a href="#cb16-13" tabindex="-1"></a><span class="co">#&gt;  $ n             : num 9000</span></span>
+<span id="cb16-14"><a href="#cb16-14" tabindex="-1"></a><span class="co">#&gt;  $ units         : chr [1:3] &quot;occurrence-1&quot; &quot;occurrence-2&quot; &quot;occurrence-3&quot;</span></span></code></pre></div>
+</div>
+<div id="progress-and-threads" class="section level3">
+<h3>Progress and threads</h3>
+<p>A run writes its progress to <code>progress.txt</code> in the output
+directory, one line overwritten on every report: the step, the items
+done and their total, the seconds elapsed, the estimated seconds left in
+the step and in the run, and the share of the run done. A detached run
+whose console output is buffered can be followed by reading this file.
+The estimate for the step in progress comes from its own rate; the steps
+after it are estimated from per-record costs measured on a part of the
+GBIF snapshot, scaled to the speed of the run so far, so it is rough
+until the slower steps have started. With <code>verbose = TRUE</code>
+the same line is printed every minute.</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a><span class="fu">readLines</span>(<span class="fu">file.path</span>(out, <span class="st">&quot;progress.txt&quot;</span>))</span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a><span class="co">#&gt; [1] &quot;record 9000 9000 0.4 0.0 0.0 1.0000&quot;</span></span></code></pre></div>
+<p><code>n_threads</code> spreads the exact outlier test and the
+proximity and point-in-polygon queries over several threads, and the
+flags are the same for any number of threads. <a href="parallel.html">Running on several threads</a> lists the tests that
+use them and the measured speedup.</p>
+</div>
+<div id="memory-and-disk" class="section level3">
+<h3>Memory and disk</h3>
+<p>The record pass holds one input chunk, up to <code>part_rows</code>
+buffered output rows (the identifier, the <code>keep</code> columns and
+a four-byte flag word per record) and the group-test results for the
+current block of about one million rows. The group stage holds up to two
+million bucketed rows before writing them, the record counts per
+species, the histograms per dataset, the duplicate keys of one bucket
+(about four million records per bucket on a large input) and the records
+of one species for the outlier test. On disk it writes up to 24 bytes
+per record for <code>duplicate</code>, plus the coordinates of the
+records the outlier test compares; these files are deleted when the run
+finishes. The Streamed runs section of <code>?flag_occurrences</code>
+lists the details.</p>
+</div>
+</div>
+<div id="a-gbif-snapshot" class="section level2">
+<h2>A GBIF snapshot</h2>
+<p>GBIF’s Parquet snapshot (the <code>occurrence.parquet</code>
+directory) names its columns in lower case. They follow Darwin Core, the
+standard set of field names for biodiversity records, and the
+case-insensitive defaults of <code>occ_columns()</code> find them.
+<code>test_plan()</code> on the directory lists the tests the columns
+allow before anything runs, and <code>keep</code> names the columns a
+loss analysis groups by:</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a>snapshot <span class="ot">&lt;-</span> <span class="st">&quot;gbif_snapshot/occurrence.parquet&quot;</span></span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">test_plan</span>(snapshot)</span>
+<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a>p[<span class="sc">!</span>p<span class="sc">$</span>run, <span class="fu">c</span>(<span class="st">&quot;test&quot;</span>, <span class="st">&quot;reason&quot;</span>)]</span>
+<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a></span>
+<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">flag_occurrences</span>(</span>
+<span id="cb18-6"><a href="#cb18-6" tabindex="-1"></a>  snapshot,</span>
+<span id="cb18-7"><a href="#cb18-7" tabindex="-1"></a>  <span class="at">out =</span> <span class="st">&quot;flags&quot;</span>,</span>
+<span id="cb18-8"><a href="#cb18-8" tabindex="-1"></a>  <span class="at">keep =</span> <span class="fu">c</span>(<span class="st">&quot;kingdom&quot;</span>, <span class="st">&quot;phylum&quot;</span>, <span class="st">&quot;class&quot;</span>, <span class="st">&quot;year&quot;</span>,</span>
+<span id="cb18-9"><a href="#cb18-9" tabindex="-1"></a>           <span class="st">&quot;coordinateuncertaintyinmeters&quot;</span>),</span>
+<span id="cb18-10"><a href="#cb18-10" tabindex="-1"></a>  <span class="at">land_scale =</span> <span class="dv">50</span>,</span>
+<span id="cb18-11"><a href="#cb18-11" tabindex="-1"></a>  <span class="at">n_threads =</span> <span class="dv">0</span>)</span>
+<span id="cb18-12"><a href="#cb18-12" tabindex="-1"></a></span>
+<span id="cb18-13"><a href="#cb18-13" tabindex="-1"></a>bins <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">year =</span> <span class="fu">c</span>(<span class="dv">1900</span>, <span class="dv">1950</span>, <span class="dv">1970</span>, <span class="dv">1990</span>, <span class="dv">2010</span>),</span>
+<span id="cb18-14"><a href="#cb18-14" tabindex="-1"></a>             <span class="at">coordinateuncertaintyinmeters =</span> <span class="fu">c</span>(<span class="dv">10</span>, <span class="dv">100</span>, <span class="dv">1000</span>, <span class="dv">10000</span>))</span>
+<span id="cb18-15"><a href="#cb18-15" tabindex="-1"></a>rules <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">coordinatecleaner =</span> coordinatecleaner,</span>
+<span id="cb18-16"><a href="#cb18-16" tabindex="-1"></a>              <span class="at">with_country =</span> <span class="fu">c</span>(coordinatecleaner, <span class="st">&quot;country_mismatch&quot;</span>))</span>
+<span id="cb18-17"><a href="#cb18-17" tabindex="-1"></a><span class="fu">tally_flags</span>(f, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;kingdom&quot;</span>, <span class="st">&quot;class&quot;</span>), <span class="at">bins =</span> bins, <span class="at">rules =</span> rules)</span></code></pre></div>
+<p>Read through vectra, the snapshot’s <code>issue</code> column arrives
+as a string of issue names separated by <code>;</code>, which the issue
+tests read directly. With the outlier and dataset tests, which read
+<code>datasetkey</code>, the group stage reads every file twice before
+the record pass; with <code>duplicate</code> alone it reads them once.
+An interruption during the group stage repeats the work since its last
+checkpoint, and one during the record pass repeats the file in
+progress.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

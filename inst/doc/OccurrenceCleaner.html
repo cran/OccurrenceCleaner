@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Get started</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Get started</h1>
+
+
+
+<p>This article flags a small set of species records, removes the
+records a chosen cleaning rule flags, and counts what two different
+rules exclude. It assumes basic R and data frames. The coordinate tests
+follow <a href="https://ropensci.github.io/CoordinateCleaner/">CoordinateCleaner</a>
+(Zizka et al. <a href="https://doi.org/10.1111/2041-210X.13152">2019</a>), with the same
+definitions and default distances. The documented differences are listed
+in <a href="coordinatecleaner.html#where-the-results-differ">Where the
+results differ</a>.</p>
+<ol style="list-style-type: decimal">
+<li><p><strong>Flag</strong> the records with
+<code>flag_occurrences()</code>.</p></li>
+<li><p><strong>Inspect</strong> the flags with <code>print()</code> and
+<code>summary()</code>.</p></li>
+<li><p><strong>Filter</strong> out flagged records, using
+<code>keep_unflagged()</code>.</p></li>
+<li><p><strong>Compare</strong> rules with
+<code>tally_flags()</code>.</p></li>
+</ol>
+<div id="installation" class="section level2">
+<h2>Installation</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="co"># install.packages(&quot;pak&quot;)</span></span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>pak<span class="sc">::</span><span class="fu">pak</span>(<span class="st">&quot;gcol33/OccurrenceCleaner&quot;</span>)</span></code></pre></div>
+<p>Needs a C++ compiler; <a href="https://gillescolling.com/OccurrenceCleaner/#installation">Installation</a>
+shows how to set one up.</p>
+</div>
+<div id="flagging-a-data-frame" class="section level2">
+<h2>Flagging a data frame</h2>
+<p>The example has seven records of four tree species, each with an
+identifier. Coordinates are longitude and latitude in decimal degrees.
+The column names follow Darwin Core, the standard set of field names for
+biodiversity data.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">library</span>(OccurrenceCleaner)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>  <span class="at">id =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">7</span>,</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>  <span class="at">species =</span> <span class="fu">c</span>(<span class="st">&quot;Quercus robur&quot;</span>, <span class="st">&quot;Quercus robur&quot;</span>, <span class="st">&quot;Fagus sylvatica&quot;</span>,</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>              <span class="st">&quot;Fagus sylvatica&quot;</span>, <span class="st">&quot;Pinus nigra&quot;</span>, <span class="st">&quot;Pinus nigra&quot;</span>,</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>              <span class="st">&quot;Picea abies&quot;</span>),</span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>  <span class="at">decimalLongitude =</span> <span class="fu">c</span>(<span class="fl">14.05</span>, <span class="dv">0</span>, <span class="fl">16.37</span>, <span class="fl">16.37</span>, <span class="dv">200</span>, <span class="sc">-</span><span class="dv">30</span>, <span class="fl">13.06</span>),</span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>  <span class="at">decimalLatitude =</span> <span class="fu">c</span>(<span class="fl">47.85</span>, <span class="dv">0</span>, <span class="fl">48.21</span>, <span class="fl">48.21</span>, <span class="dv">45</span>, <span class="dv">40</span>, <span class="fl">47.08</span>)</span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a>)</span></code></pre></div>
+<p><code>flag_occurrences()</code> runs the tests named in
+<code>tests</code>. The first three need no reference data:</p>
+<ul>
+<li><p><code>invalid</code>: a coordinate is missing, not numeric, or
+outside the range of longitude and latitude.</p></li>
+<li><p><code>zero</code>: longitude or latitude is exactly zero, or the
+point lies within 0.5 degrees of (0, 0).</p></li>
+<li><p><code>duplicate</code>: the record has the same species and
+coordinates as an earlier record.</p></li>
+</ul>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">flag_occurrences</span>(x, <span class="at">tests =</span> <span class="fu">c</span>(<span class="st">&quot;invalid&quot;</span>, <span class="st">&quot;zero&quot;</span>, <span class="st">&quot;duplicate&quot;</span>))</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>f</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="co">#&gt; &lt;occ_flags&gt; 7 records, 3 tests, reference OccurrenceCleaner 0.3.0, land 10</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co">#&gt;   id         species decimalLongitude decimalLatitude flags flagged_by</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co">#&gt; 1  1   Quercus robur            14.05           47.85     0           </span></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="co">#&gt; 2  2   Quercus robur             0.00            0.00     2       zero</span></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co">#&gt; 3  3 Fagus sylvatica            16.37           48.21     0           </span></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="co">#&gt; 4  4 Fagus sylvatica            16.37           48.21  1024  duplicate</span></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="co">#&gt; 5  5     Pinus nigra           200.00           45.00     1    invalid</span></span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co">#&gt; 6  6     Pinus nigra           -30.00           40.00     0           </span></span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="co">#&gt; 7  7     Picea abies            13.06           47.08     0</span></span></code></pre></div>
+<p>The result is <code>x</code> with the same rows in the same order and
+its columns unchanged, plus the flag columns described below. The
+printed display also shows a <code>flagged_by</code> column naming the
+tests that flag each record; the object itself has no such column.
+Record 2 has zero coordinates, record 4 repeats record 3, and record 5
+has a longitude of 200 degrees.</p>
+<p>A record without a flag has passed only the tests that were run.
+Record 3 lies in Vienna but carries no flag, because no test against
+capitals has run yet. A record can also stay unflagged when a test ran
+but could not judge it: a fossil without an age, or a species with too
+few records for the outlier test. So <code>FALSE</code> in a flag column
+means that the test did not flag the record. It does not mean that the
+record was examined and found correct.</p>
+<p>Each test also has a logical column, <code>flag_&lt;test&gt;</code>,
+which is <code>TRUE</code> where the test flagged the record. The
+<code>flags</code> column combines the results of all tests for a record
+into one integer; <a href="tests.html">The tests in detail</a> explains
+the encoding.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>f<span class="sc">$</span>flag_duplicate</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="co">#&gt; [1] FALSE FALSE FALSE  TRUE FALSE FALSE FALSE</span></span></code></pre></div>
+</div>
+<div id="filtering-records" class="section level2">
+<h2>Filtering records</h2>
+<p>A cleaning rule is the set of tests whose flags exclude a record.
+<code>keep_unflagged()</code> keeps the records that no test in the rule
+flags. It also checks that every named test was run on the flagged
+table, and stops with an error if one was not:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>rule <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;invalid&quot;</span>, <span class="st">&quot;zero&quot;</span>, <span class="st">&quot;duplicate&quot;</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>cleaned <span class="ot">&lt;-</span> <span class="fu">keep_unflagged</span>(f, rule)</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>cleaned[, <span class="fu">c</span>(<span class="st">&quot;id&quot;</span>, <span class="st">&quot;species&quot;</span>, <span class="st">&quot;decimalLongitude&quot;</span>, <span class="st">&quot;decimalLatitude&quot;</span>)]</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co">#&gt;   id         species decimalLongitude decimalLatitude</span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="co">#&gt; 1  1   Quercus robur            14.05           47.85</span></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="co">#&gt; 3  3 Fagus sylvatica            16.37           48.21</span></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="co">#&gt; 6  6     Pinus nigra           -30.00           40.00</span></span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="co">#&gt; 7  7     Picea abies            13.06           47.08</span></span></code></pre></div>
+<p>Record 3 is kept and record 4 is excluded: the <code>duplicate</code>
+test flags only the repeats, so one copy of each record remains.</p>
+</div>
+<div id="running-every-test-the-columns-allow" class="section level2">
+<h2>Running every test the columns allow</h2>
+<p>Without <code>tests</code>, <code>flag_occurrences()</code> runs
+every test whose columns are in the data. Running a test only adds its
+flags, so the default checks for every potential problem the columns
+allow. Which records to exclude is a separate choice, made afterwards
+with a cleaning rule.</p>
+<p>With coordinates and species, the default adds tests against
+reference points and polygons: country capitals, country centroids,
+biodiversity institutions, the headquarters of the Global Biodiversity
+Information Facility (GBIF), urban areas, the land, and the Artificial
+Hotspot Occurrence Inventory (Park et al. 2023), a list of coordinates
+that recur in GBIF records for reasons such as georeferencing defaults.
+It also runs the test for geographic outliers within a species. The
+printed header names the columns whose tests could not run, such as a
+country code or GBIF’s reported issues, and <code>test_plan()</code>
+lists those tests with the reason for each.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">flag_occurrences</span>(x)</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>f</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="co">#&gt; &lt;occ_flags&gt; 7 records, 12 tests, reference OccurrenceCleaner 0.3.0, land 10</span></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co">#&gt; # not run, missing input: countryCode, issue, basisOfRecord, establishmentMeans, min_ma, max_ma, datasetKey, range polygons, genus (18 tests); test_plan() lists them</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="co">#&gt;   id         species decimalLongitude decimalLatitude     flags</span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="co">#&gt; 1  1   Quercus robur            14.05           47.85         0</span></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co">#&gt; 2  2   Quercus robur             0.00            0.00 134217734</span></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="co">#&gt; 3  3 Fagus sylvatica            16.37           48.21       264</span></span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a><span class="co">#&gt; 4  4 Fagus sylvatica            16.37           48.21      1288</span></span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="co">#&gt; 5  5     Pinus nigra           200.00           45.00         1</span></span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a><span class="co">#&gt; 6  6     Pinus nigra           -30.00           40.00       128</span></span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a><span class="co">#&gt; 7  7     Picea abies            13.06           47.08         0</span></span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a><span class="co">#&gt;                flagged_by</span></span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a><span class="co">#&gt; 1                        </span></span>
+<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a><span class="co">#&gt; 2         zero,equal,aohi</span></span>
+<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a><span class="co">#&gt; 3           capital,urban</span></span>
+<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a><span class="co">#&gt; 4 capital,urban,duplicate</span></span>
+<span id="cb6-18"><a href="#cb6-18" tabindex="-1"></a><span class="co">#&gt; 5                 invalid</span></span>
+<span id="cb6-19"><a href="#cb6-19" tabindex="-1"></a><span class="co">#&gt; 6                     sea</span></span>
+<span id="cb6-20"><a href="#cb6-20" tabindex="-1"></a><span class="co">#&gt; 7</span></span></code></pre></div>
+<p>Records 3 and 4 lie in Vienna, within 10 km of a capital and inside
+an urban area. Record 6 is in the Atlantic. Record 2, at (0, 0), is also
+at sea, has equal longitude and latitude, and lies within 10 km of an
+inventory point. The outlier test flags no record. Records 1 and 7 pass
+every test run here.</p>
+<p>The <code>sea</code> test compares each record with Natural Earth
+land polygons at 1:10 million by default, including small islands such
+as the Azores and Reunion. <code>reference = &quot;CoordinateCleaner&quot;</code>
+selects its <code>cc_sea()</code> default of 1:110 million. An explicit
+<code>land_scale</code> selects 10, 50 or 110 with either reference; <a href="reference-data.html">Reference data</a> maps the difference.</p>
+<p>A flagged record may still be valid: a beech can grow within 10 km of
+a capital, so you decide which tests suit your analysis. A rule for
+species distribution modelling might exclude fossil and living specimens
+along with coordinate problems, and another study can choose a different
+set.</p>
+<p><code>summary()</code> counts the records each test flags, and in the
+<code>only</code> column the records that test alone flags. Without a
+rule, it counts under one rule named <code>all</code> that lists every
+test that was run. It only counts: <code>f</code> still contains all
+seven records.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">summary</span>(f)</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="co">#&gt; &lt;occ_summary&gt; 7 records</span></span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="co">#&gt;   rule all: removes 5 (71.43 %)</span></span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="co">#&gt;  rule              test n flagged   pct only pct_only</span></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="co">#&gt;   all           invalid 7       1 14.29    1    14.29</span></span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a><span class="co">#&gt;   all              zero 7       1 14.29    0     0.00</span></span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a><span class="co">#&gt;   all             equal 7       1 14.29    0     0.00</span></span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a><span class="co">#&gt;   all           capital 7       2 28.57    0     0.00</span></span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a><span class="co">#&gt;   all          centroid 7       0  0.00    0     0.00</span></span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a><span class="co">#&gt;   all       institution 7       0  0.00    0     0.00</span></span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a><span class="co">#&gt;   all gbif_headquarters 7       0  0.00    0     0.00</span></span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a><span class="co">#&gt;   all               sea 7       1 14.29    1    14.29</span></span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a><span class="co">#&gt;   all             urban 7       2 28.57    0     0.00</span></span>
+<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a><span class="co">#&gt;   all         duplicate 7       1 14.29    0     0.00</span></span>
+<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a><span class="co">#&gt;   all           outlier 7       0  0.00    0     0.00</span></span>
+<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a><span class="co">#&gt;   all              aohi 7       1 14.29    0     0.00</span></span>
+<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a><span class="co">#&gt;   all             (any) 7       5 71.43</span></span></code></pre></div>
+<p>A rule excludes each record once, however many of its tests flag it.
+Record 2 is flagged by four tests and record 4 by three, so the per-test
+counts add up to 11 while the <code>(any)</code> row excludes 5
+records.</p>
+</div>
+<div id="comparing-cleaning-rules" class="section level2">
+<h2>Comparing cleaning rules</h2>
+<p>Several rules can be compared on the same flags without running the
+tests again. Here the strict rule adds the <code>capital</code> and
+<code>sea</code> tests to the mild one. <code>tally_flags()</code>
+counts, per species, the records each rule removes:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>strict <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;invalid&quot;</span>, <span class="st">&quot;zero&quot;</span>, <span class="st">&quot;capital&quot;</span>, <span class="st">&quot;sea&quot;</span>, <span class="st">&quot;duplicate&quot;</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>mild <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;invalid&quot;</span>, <span class="st">&quot;zero&quot;</span>, <span class="st">&quot;duplicate&quot;</span>)</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>t <span class="ot">&lt;-</span> <span class="fu">tally_flags</span>(f, <span class="at">by =</span> <span class="st">&quot;species&quot;</span>,</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>                 <span class="at">rules =</span> <span class="fu">list</span>(<span class="at">strict =</span> strict, <span class="at">mild =</span> mild))</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>t</span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="co">#&gt; &lt;occ_tally&gt; 7 records in 4 groups of species, rules: strict, mild</span></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="co">#&gt;          species n removed_strict kept_strict removed_mild kept_mild</span></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="co">#&gt;  Fagus sylvatica 2              2           0            1         1</span></span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a><span class="co">#&gt;      Picea abies 1              0           1            0         1</span></span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a><span class="co">#&gt;      Pinus nigra 2              2           0            1         1</span></span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a><span class="co">#&gt;    Quercus robur 2              1           1            1         1</span></span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a><span class="co">#&gt; # summary() for the share each test flags</span></span></code></pre></div>
+<p>Under the strict rule both beech records go; under the mild rule one
+stays. <code>tally_flags()</code> also cuts numeric columns such as the
+record year into bins, which <a href="rules.html">Choosing a cleaning
+rule</a> shows.</p>
+</div>
+<div id="changing-a-tests-distance" class="section level2">
+<h2>Changing a test’s distance</h2>
+<p>The distances are part of the tests, so changing one means flagging
+again. The <code>capital</code> test flags records within 10 km of a
+capital by default. With 200 m, the Vienna records pass it:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>f200 <span class="ot">&lt;-</span> <span class="fu">flag_occurrences</span>(x, <span class="at">buffers =</span> <span class="fu">list</span>(<span class="at">capital =</span> <span class="dv">200</span>))</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>f200[<span class="dv">3</span><span class="sc">:</span><span class="dv">4</span>, ]</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="co">#&gt; &lt;occ_flags&gt; 2 records, 12 tests, reference OccurrenceCleaner 0.3.0, land 10</span></span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="co">#&gt; # not run, missing input: countryCode, issue, basisOfRecord, establishmentMeans, min_ma, max_ma, datasetKey, range polygons, genus (18 tests); test_plan() lists them</span></span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a><span class="co">#&gt;   id         species decimalLongitude decimalLatitude flags      flagged_by</span></span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a><span class="co">#&gt; 1  3 Fagus sylvatica            16.37           48.21   256           urban</span></span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a><span class="co">#&gt; 2  4 Fagus sylvatica            16.37           48.21  1280 urban,duplicate</span></span></code></pre></div>
+<p>The capital distance is given in metres, as are the other proximity
+distances; the <code>zero</code> distance is in degrees. The help page
+of <code>flag_occurrences()</code> lists the default of each test.</p>
+</div>
+<div id="flagging-other-data" class="section level2">
+<h2>Flagging other data</h2>
+<p>Other data usually arrives as a file with its own column names. The
+example below writes the records to a CSV file with the columns
+<code>taxon</code>, <code>lon</code> and <code>lat</code>, then reads it
+back as any CSV file would be read:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>csv <span class="ot">&lt;-</span> <span class="fu">tempfile</span>(<span class="at">fileext =</span> <span class="st">&quot;.csv&quot;</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="fu">write.csv</span>(<span class="fu">data.frame</span>(<span class="at">taxon =</span> x<span class="sc">$</span>species, <span class="at">lon =</span> x<span class="sc">$</span>decimalLongitude,</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>                     <span class="at">lat =</span> x<span class="sc">$</span>decimalLatitude),</span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>          csv, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(csv)</span></code></pre></div>
+<p>Columns are found by their Darwin Core names regardless of
+capitalisation. The file has none of them, so the call stops:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="fu">flag_occurrences</span>(y)</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="co">#&gt; Error in `apply_plan()`:</span></span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="co">#&gt; ! no test can run on this input: no column `decimalLongitude` and `decimalLatitude` for the coordinates, nor another column a test reads; name the columns with occ_columns(), and see test_plan() for what each test needs</span></span></code></pre></div>
+<p>The message names the coordinate columns it looked for and points to
+<code>occ_columns()</code>, which maps other names onto the fields the
+tests read. For another file only the <code>read.csv()</code> path and
+these names change:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>cols <span class="ot">&lt;-</span> <span class="fu">occ_columns</span>(<span class="at">lon =</span> <span class="st">&quot;lon&quot;</span>, <span class="at">lat =</span> <span class="st">&quot;lat&quot;</span>, <span class="at">species =</span> <span class="st">&quot;taxon&quot;</span>)</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a><span class="fu">flag_occurrences</span>(y, <span class="at">columns =</span> cols)</span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a><span class="co">#&gt; &lt;occ_flags&gt; 7 records, 12 tests, reference OccurrenceCleaner 0.3.0, land 10</span></span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a><span class="co">#&gt; # not run, missing input: countryCode, issue, basisOfRecord, establishmentMeans, min_ma, max_ma, datasetKey, range polygons, genus (18 tests); test_plan() lists them</span></span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a><span class="co">#&gt;             taxon    lon   lat     flags              flagged_by</span></span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a><span class="co">#&gt; 1   Quercus robur  14.05 47.85         0                        </span></span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a><span class="co">#&gt; 2   Quercus robur   0.00  0.00 134217734         zero,equal,aohi</span></span>
+<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a><span class="co">#&gt; 3 Fagus sylvatica  16.37 48.21       264           capital,urban</span></span>
+<span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a><span class="co">#&gt; 4 Fagus sylvatica  16.37 48.21      1288 capital,urban,duplicate</span></span>
+<span id="cb12-10"><a href="#cb12-10" tabindex="-1"></a><span class="co">#&gt; 5     Pinus nigra 200.00 45.00         1                 invalid</span></span>
+<span id="cb12-11"><a href="#cb12-11" tabindex="-1"></a><span class="co">#&gt; 6     Pinus nigra -30.00 40.00       128                     sea</span></span>
+<span id="cb12-12"><a href="#cb12-12" tabindex="-1"></a><span class="co">#&gt; 7     Picea abies  13.06 47.08         0</span></span></code></pre></div>
+<p>With the three columns mapped, the same 12 tests run as on
+<code>x</code>. A mapping that leaves out a column gives no error: the
+tests that need that column do not run. Here the species column is left
+out:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a>cols_xy <span class="ot">&lt;-</span> <span class="fu">occ_columns</span>(<span class="at">lon =</span> <span class="st">&quot;lon&quot;</span>, <span class="at">lat =</span> <span class="st">&quot;lat&quot;</span>)</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">flag_occurrences</span>(y, <span class="at">columns =</span> cols_xy), <span class="at">n =</span> <span class="dv">3</span>)</span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a><span class="co">#&gt; &lt;occ_flags&gt; 7 records, 10 tests, reference OccurrenceCleaner 0.3.0, land 10</span></span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a><span class="co">#&gt; # not run, missing input: countryCode, species, issue, basisOfRecord, establishmentMeans, min_ma, max_ma, datasetKey, genus (20 tests); test_plan() lists them</span></span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a><span class="co">#&gt;             taxon   lon   lat     flags      flagged_by</span></span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a><span class="co">#&gt; 1   Quercus robur 14.05 47.85         0                </span></span>
+<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a><span class="co">#&gt; 2   Quercus robur  0.00  0.00 134217734 zero,equal,aohi</span></span>
+<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a><span class="co">#&gt; 3 Fagus sylvatica 16.37 48.21       264   capital,urban</span></span>
+<span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a><span class="co">#&gt; # ... 4 more records; summary() for the share each test flags</span></span></code></pre></div>
+<p>The header counts 10 tests instead of 12 and lists
+<code>species</code> among the missing inputs: the
+<code>duplicate</code> and <code>outlier</code> tests did not run.
+Adding <code>species = &quot;taxon&quot;</code>, as in <code>cols</code>, runs
+them again.</p>
+</div>
+<div id="fixing-common-errors" class="section level2">
+<h2>Fixing common errors</h2>
+<p>Two more errors stop a call before anything runs. An unknown test
+name is one:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="fu">flag_occurrences</span>(x, <span class="at">tests =</span> <span class="st">&quot;capitals&quot;</span>)</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a><span class="co">#&gt; Error in `check_tests()`:</span></span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a><span class="co">#&gt; ! unknown test(s): capitals. See flag_tests().</span></span></code></pre></div>
+<p><code>flag_tests()</code> lists the valid names; the capital test is
+called <code>capital</code>:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a>fc <span class="ot">&lt;-</span> <span class="fu">flag_occurrences</span>(x, <span class="at">tests =</span> <span class="st">&quot;capital&quot;</span>)</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>fc<span class="sc">$</span>flag_capital</span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a><span class="co">#&gt; [1] FALSE FALSE  TRUE  TRUE FALSE FALSE FALSE</span></span></code></pre></div>
+<p>A rule that names a test which was not run also stops with an error,
+because the rule would otherwise exclude no records for that test:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a>f3 <span class="ot">&lt;-</span> <span class="fu">flag_occurrences</span>(x, <span class="at">tests =</span> <span class="fu">c</span>(<span class="st">&quot;invalid&quot;</span>, <span class="st">&quot;zero&quot;</span>))</span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a><span class="fu">has_flag</span>(f3, <span class="fu">c</span>(<span class="st">&quot;zero&quot;</span>, <span class="st">&quot;sea&quot;</span>))</span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a><span class="co">#&gt; Error in `check_tests_run()`:</span></span>
+<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a><span class="co">#&gt; ! test(s) not run on these flags: sea; run flag_occurrences() with them, or drop them from the rule</span></span></code></pre></div>
+<p>The fix is to run <code>flag_occurrences()</code> with the test, or
+to drop it from the rule. Here the <code>sea</code> test is added:</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a>f3 <span class="ot">&lt;-</span> <span class="fu">flag_occurrences</span>(x, <span class="at">tests =</span> <span class="fu">c</span>(<span class="st">&quot;invalid&quot;</span>, <span class="st">&quot;zero&quot;</span>, <span class="st">&quot;sea&quot;</span>))</span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a><span class="fu">has_flag</span>(f3, <span class="fu">c</span>(<span class="st">&quot;zero&quot;</span>, <span class="st">&quot;sea&quot;</span>))</span>
+<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a><span class="co">#&gt; [1] FALSE  TRUE FALSE FALSE FALSE  TRUE FALSE</span></span></code></pre></div>
+</div>
+<div id="checks-based-on-gbif-metadata" class="section level2">
+<h2>Checks based on GBIF metadata</h2>
+<p>Some tests read GBIF fields instead of the coordinates.
+<code>basis_fossil</code> flags records whose basis of record is a
+fossil specimen. The example adds a <code>basisOfRecord</code> column to
+a copy of the records, <code>xb</code>, and marks record 7 as a
+fossil:</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a>basis <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">rep</span>(<span class="st">&quot;HUMAN_OBSERVATION&quot;</span>, <span class="dv">6</span>), <span class="st">&quot;FOSSIL_SPECIMEN&quot;</span>)</span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a>xb <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(x, <span class="at">basisOfRecord =</span> basis)</span>
+<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a>fb <span class="ot">&lt;-</span> <span class="fu">flag_occurrences</span>(xb, <span class="at">tests =</span> <span class="st">&quot;basis_fossil&quot;</span>)</span>
+<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a>fb<span class="sc">$</span>flag_basis_fossil</span>
+<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a><span class="co">#&gt; [1] FALSE FALSE FALSE FALSE FALSE FALSE  TRUE</span></span></code></pre></div>
+<p><a href="gbif-workflow.html">Cleaning GBIF data</a> uses these tests
+on a GBIF download, including the issue warnings and establishment
+means.</p>
+</div>
+<div id="flagging-a-table-on-disk" class="section level2">
+<h2>Flagging a table on disk</h2>
+<p><code>flag_occurrences()</code> also takes a path to a table on disk,
+such as the directory of Parquet files of a GBIF snapshot. Each file is
+flagged and written separately to <code>out</code>, and
+<code>keep</code> names the input columns copied next to the flags.</p>
+<p>The example writes the seven records to a directory <code>src</code>
+as two files. The files use the <code>.vtr</code> format of vectra, the
+column-store package OccurrenceCleaner reads and writes tables on disk
+with:</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a>src <span class="ot">&lt;-</span> <span class="fu">tempfile</span>(<span class="st">&quot;records&quot;</span>)</span>
+<span id="cb19-2"><a href="#cb19-2" tabindex="-1"></a><span class="fu">dir.create</span>(src)</span>
+<span id="cb19-3"><a href="#cb19-3" tabindex="-1"></a>vectra<span class="sc">::</span><span class="fu">write_vtr</span>(x[<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>, ], <span class="fu">file.path</span>(src, <span class="st">&quot;part-1.vtr&quot;</span>))</span>
+<span id="cb19-4"><a href="#cb19-4" tabindex="-1"></a>vectra<span class="sc">::</span><span class="fu">write_vtr</span>(x[<span class="dv">5</span><span class="sc">:</span><span class="dv">7</span>, ], <span class="fu">file.path</span>(src, <span class="st">&quot;part-2.vtr&quot;</span>))</span></code></pre></div>
+<p>The call is the same as for a data frame, with the path and an output
+directory. The identifier is looked for under its GBIF name
+<code>gbifID</code> by default, so <code>columns</code> maps it to
+<code>id</code>:</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a>out <span class="ot">&lt;-</span> <span class="fu">flag_occurrences</span>(src, <span class="at">out =</span> <span class="fu">tempfile</span>(<span class="st">&quot;flags&quot;</span>),</span>
+<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a>                        <span class="at">columns =</span> <span class="fu">occ_columns</span>(<span class="at">id =</span> <span class="st">&quot;id&quot;</span>),</span>
+<span id="cb20-3"><a href="#cb20-3" tabindex="-1"></a>                        <span class="at">keep =</span> <span class="st">&quot;species&quot;</span>, <span class="at">verbose =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb20-4"><a href="#cb20-4" tabindex="-1"></a>out</span>
+<span id="cb20-5"><a href="#cb20-5" tabindex="-1"></a><span class="co">#&gt; &lt;occ_flagged&gt; 7 records in 2 part(s)</span></span>
+<span id="cb20-6"><a href="#cb20-6" tabindex="-1"></a><span class="co">#&gt;   out:       C:\Users\Gilles Colling\AppData\Local\Temp\RtmpsH7uY3\flags1441c216c4461</span></span>
+<span id="cb20-7"><a href="#cb20-7" tabindex="-1"></a><span class="co">#&gt;   tests:     invalid, zero, equal, capital, centroid, institution, gbif_headquarters, sea, urban, duplicate, outlier, aohi</span></span>
+<span id="cb20-8"><a href="#cb20-8" tabindex="-1"></a><span class="co">#&gt;   not run:   missing input: countryCode, issue, basisOfRecord, establishmentMeans, min_ma, max_ma, datasetKey, range polygons, genus (18 tests); test_plan() lists them</span></span>
+<span id="cb20-9"><a href="#cb20-9" tabindex="-1"></a><span class="co">#&gt;   layout:    v4</span></span>
+<span id="cb20-10"><a href="#cb20-10" tabindex="-1"></a><span class="co">#&gt;   reference: OccurrenceCleaner 0.3.0, land 10</span></span>
+<span id="cb20-11"><a href="#cb20-11" tabindex="-1"></a><span class="co">#&gt;   keep:      species</span></span></code></pre></div>
+<p>For a path, the result describes the output directory instead of
+containing the records. The files in it store the identifier, the
+<code>keep</code> columns and the flags of every record, and
+<code>tally_flags()</code> reads them like a data frame. <a href="on-disk.html">Large tables on disk</a> continues from here:
+tallying from disk, duplicates across files, joining flags back to
+records and resuming an interrupted run.</p>
+</div>
+<div id="where-next" class="section level2">
+<h2>Where next</h2>
+<ul>
+<li><p><a href="gbif-workflow.html">Cleaning GBIF data</a>: a GBIF
+download from start to the retained records.</p></li>
+<li><p><a href="rules.html">Choosing a cleaning rule</a>: what each test
+and rule removes, by taxon, record age and coordinate
+precision.</p></li>
+<li><p><a href="on-disk.html">Large tables on disk</a>: a whole GBIF
+snapshot, resuming, and reading the flags.</p></li>
+<li><p><a href="fossils.html">Cleaning fossil records</a>: the age tests
+for Paleobiology Database records.</p></li>
+<li><p><a href="tests.html">The tests in detail</a>: the definition and
+required columns of every test; <code>flag_tests()</code> lists them in
+R.</p></li>
+<li><p><a href="reference-data.html">Reference data</a>: where the
+capitals, centroids, institutions and land polygons come from, their
+versions, and how the land scale changes the <code>sea</code>
+test.</p></li>
+<li><p><a href="coordinatecleaner.html">Compatibility with
+CoordinateCleaner</a>: where the two packages agree, how that is tested,
+and where results differ.</p></li>
+</ul>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
