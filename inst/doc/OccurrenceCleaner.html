@@ -394,7 +394,7 @@ coordinates as an earlier record.</p></li>
 </ul>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">flag_occurrences</span>(x, <span class="at">tests =</span> <span class="fu">c</span>(<span class="st">&quot;invalid&quot;</span>, <span class="st">&quot;zero&quot;</span>, <span class="st">&quot;duplicate&quot;</span>))</span>
 <span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>f</span>
-<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="co">#&gt; &lt;occ_flags&gt; 7 records, 3 tests, reference OccurrenceCleaner 0.3.0, land 10</span></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="co">#&gt; &lt;occ_flags&gt; 7 records, 3 tests, reference OccurrenceCleaner 0.4.0, land 10</span></span>
 <span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co">#&gt;   id         species decimalLongitude decimalLatitude flags flagged_by</span></span>
 <span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co">#&gt; 1  1   Quercus robur            14.05           47.85     0           </span></span>
 <span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="co">#&gt; 2  2   Quercus robur             0.00            0.00     2       zero</span></span>
@@ -460,7 +460,7 @@ country code or GBIF’s reported issues, and <code>test_plan()</code>
 lists those tests with the reason for each.</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">flag_occurrences</span>(x)</span>
 <span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>f</span>
-<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="co">#&gt; &lt;occ_flags&gt; 7 records, 12 tests, reference OccurrenceCleaner 0.3.0, land 10</span></span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="co">#&gt; &lt;occ_flags&gt; 7 records, 12 tests, reference OccurrenceCleaner 0.4.0, land 10</span></span>
 <span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co">#&gt; # not run, missing input: countryCode, issue, basisOfRecord, establishmentMeans, min_ma, max_ma, datasetKey, range polygons, genus (18 tests); test_plan() lists them</span></span>
 <span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="co">#&gt;   id         species decimalLongitude decimalLatitude     flags</span></span>
 <span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="co">#&gt; 1  1   Quercus robur            14.05           47.85         0</span></span>
@@ -550,7 +550,7 @@ again. The <code>capital</code> test flags records within 10 km of a
 capital by default. With 200 m, the Vienna records pass it:</p>
 <div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>f200 <span class="ot">&lt;-</span> <span class="fu">flag_occurrences</span>(x, <span class="at">buffers =</span> <span class="fu">list</span>(<span class="at">capital =</span> <span class="dv">200</span>))</span>
 <span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>f200[<span class="dv">3</span><span class="sc">:</span><span class="dv">4</span>, ]</span>
-<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="co">#&gt; &lt;occ_flags&gt; 2 records, 12 tests, reference OccurrenceCleaner 0.3.0, land 10</span></span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="co">#&gt; &lt;occ_flags&gt; 2 records, 12 tests, reference OccurrenceCleaner 0.4.0, land 10</span></span>
 <span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="co">#&gt; # not run, missing input: countryCode, issue, basisOfRecord, establishmentMeans, min_ma, max_ma, datasetKey, range polygons, genus (18 tests); test_plan() lists them</span></span>
 <span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a><span class="co">#&gt;   id         species decimalLongitude decimalLatitude flags      flagged_by</span></span>
 <span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a><span class="co">#&gt; 1  3 Fagus sylvatica            16.37           48.21   256           urban</span></span>
@@ -581,7 +581,7 @@ tests read. For another file only the <code>read.csv()</code> path and
 these names change:</p>
 <div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>cols <span class="ot">&lt;-</span> <span class="fu">occ_columns</span>(<span class="at">lon =</span> <span class="st">&quot;lon&quot;</span>, <span class="at">lat =</span> <span class="st">&quot;lat&quot;</span>, <span class="at">species =</span> <span class="st">&quot;taxon&quot;</span>)</span>
 <span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a><span class="fu">flag_occurrences</span>(y, <span class="at">columns =</span> cols)</span>
-<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a><span class="co">#&gt; &lt;occ_flags&gt; 7 records, 12 tests, reference OccurrenceCleaner 0.3.0, land 10</span></span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a><span class="co">#&gt; &lt;occ_flags&gt; 7 records, 12 tests, reference OccurrenceCleaner 0.4.0, land 10</span></span>
 <span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a><span class="co">#&gt; # not run, missing input: countryCode, issue, basisOfRecord, establishmentMeans, min_ma, max_ma, datasetKey, range polygons, genus (18 tests); test_plan() lists them</span></span>
 <span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a><span class="co">#&gt;             taxon    lon   lat     flags              flagged_by</span></span>
 <span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a><span class="co">#&gt; 1   Quercus robur  14.05 47.85         0                        </span></span>
@@ -597,7 +597,7 @@ tests that need that column do not run. Here the species column is left
 out:</p>
 <div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a>cols_xy <span class="ot">&lt;-</span> <span class="fu">occ_columns</span>(<span class="at">lon =</span> <span class="st">&quot;lon&quot;</span>, <span class="at">lat =</span> <span class="st">&quot;lat&quot;</span>)</span>
 <span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">flag_occurrences</span>(y, <span class="at">columns =</span> cols_xy), <span class="at">n =</span> <span class="dv">3</span>)</span>
-<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a><span class="co">#&gt; &lt;occ_flags&gt; 7 records, 10 tests, reference OccurrenceCleaner 0.3.0, land 10</span></span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a><span class="co">#&gt; &lt;occ_flags&gt; 7 records, 10 tests, reference OccurrenceCleaner 0.4.0, land 10</span></span>
 <span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a><span class="co">#&gt; # not run, missing input: countryCode, species, issue, basisOfRecord, establishmentMeans, min_ma, max_ma, datasetKey, genus (20 tests); test_plan() lists them</span></span>
 <span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a><span class="co">#&gt;             taxon   lon   lat     flags      flagged_by</span></span>
 <span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a><span class="co">#&gt; 1   Quercus robur 14.05 47.85         0                </span></span>
@@ -673,11 +673,11 @@ directory. The identifier is looked for under its GBIF name
 <span id="cb20-3"><a href="#cb20-3" tabindex="-1"></a>                        <span class="at">keep =</span> <span class="st">&quot;species&quot;</span>, <span class="at">verbose =</span> <span class="cn">FALSE</span>)</span>
 <span id="cb20-4"><a href="#cb20-4" tabindex="-1"></a>out</span>
 <span id="cb20-5"><a href="#cb20-5" tabindex="-1"></a><span class="co">#&gt; &lt;occ_flagged&gt; 7 records in 2 part(s)</span></span>
-<span id="cb20-6"><a href="#cb20-6" tabindex="-1"></a><span class="co">#&gt;   out:       C:\Users\Gilles Colling\AppData\Local\Temp\RtmpsH7uY3\flags1441c216c4461</span></span>
+<span id="cb20-6"><a href="#cb20-6" tabindex="-1"></a><span class="co">#&gt;   out:       C:\Users\Gilles Colling\AppData\Local\Temp\RtmpQpRvbL\flags66404acd5df3</span></span>
 <span id="cb20-7"><a href="#cb20-7" tabindex="-1"></a><span class="co">#&gt;   tests:     invalid, zero, equal, capital, centroid, institution, gbif_headquarters, sea, urban, duplicate, outlier, aohi</span></span>
 <span id="cb20-8"><a href="#cb20-8" tabindex="-1"></a><span class="co">#&gt;   not run:   missing input: countryCode, issue, basisOfRecord, establishmentMeans, min_ma, max_ma, datasetKey, range polygons, genus (18 tests); test_plan() lists them</span></span>
 <span id="cb20-9"><a href="#cb20-9" tabindex="-1"></a><span class="co">#&gt;   layout:    v4</span></span>
-<span id="cb20-10"><a href="#cb20-10" tabindex="-1"></a><span class="co">#&gt;   reference: OccurrenceCleaner 0.3.0, land 10</span></span>
+<span id="cb20-10"><a href="#cb20-10" tabindex="-1"></a><span class="co">#&gt;   reference: OccurrenceCleaner 0.4.0, land 10</span></span>
 <span id="cb20-11"><a href="#cb20-11" tabindex="-1"></a><span class="co">#&gt;   keep:      species</span></span></code></pre></div>
 <p>For a path, the result describes the output directory instead of
 containing the records. The files in it store the identifier, the

@@ -539,7 +539,7 @@ size. A species of 15,001 records with one record in Madrid:</p>
 <span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>                  <span class="at">decimalLatitude =</span> <span class="fu">c</span>(<span class="fu">rnorm</span>(<span class="dv">15000</span>, <span class="fl">46.8</span>, <span class="fl">0.6</span>), <span class="fl">40.4</span>))</span>
 <span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="fu">system.time</span>(fb <span class="ot">&lt;-</span> <span class="fu">flag_occurrences</span>(big, <span class="at">tests =</span> <span class="st">&quot;outlier&quot;</span>))</span>
 <span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
-<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="co">#&gt;    0.01    0.00    0.02</span></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="co">#&gt;    0.05    0.00    0.03</span></span>
 <span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="fu">which</span>(fb<span class="sc">$</span>flag_outlier)</span>
 <span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="co">#&gt; [1] 15001</span></span></code></pre></div>
 <p>The Madrid record is the only one flagged. CoordinateCleaner 3.0.1
